@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Coupon book for two</title>
+<meta name="claude:search" content="A phone-sized love coupon book for couples. One partner enters both names and how to be reached, the other picks favorite things from dozens of illustrated categories, and each pick adds random coupons to a swipeable deck. Coupons can be shuffled, saved, picked, reworded and redeemed with a ready-made text or email. Bright holiday colors, ticket-shaped cards.">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Coupons"><meta name="theme-color" content="#8f1230"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Fredoka:wght@600&family=Gloock&family=Lilita+One&family=Limelight&family=Pacifico&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--bg:#8f1230;--deep:#6d0a22;--ink:#fff4ee;--soft:#ffd3cf;--gold:#ffd274;--paper:#fff7f0;--pink:#ffe3dc;--dark:#3d0b18;--fir:#12513f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+h1{font:400 34px/1.05 Shrikhand,serif;margin:0}h2{font:600 24px/1.15 Fredoka,sans-serif;margin:0}p{margin:0}
+button,.btn{font:700 16px/1.2 Figtree,sans-serif;min-height:46px;border:0;border-radius:23px;padding:10px 20px;cursor:pointer;color:var(--dark);background:var(--pink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.go{background:var(--gold)}.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.wide{width:100%}
+button:disabled{opacity:.45}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{font:500 16px/1.4 Figtree,sans-serif;width:100%;min-height:48px;border:2px solid transparent;border-radius:12px;padding:10px 14px;background:#fff;color:var(--dark)}
+textarea{resize:vertical;min-height:84px}label{display:block;font-weight:700}label input,label textarea{margin-top:5px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 16px;background:#ffffff1f;color:inherit}.chips [aria-pressed=true]{background:var(--gold);color:var(--dark)}
+[hidden]{display:none!important}svg{display:block}.ic{width:22px;height:22px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* setup */
+.page{flex:1;overflow-y:auto;padding:22px 20px 32px;display:flex;flex-direction:column;gap:18px}
+.hero{margin:-22px -20px 0;background:var(--fir);height:190px;flex:none;overflow:hidden}.hero svg{width:100%;height:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section h2{margin-bottom:10px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles button{flex-direction:column;justify-content:flex-start;gap:6px;border-radius:16px;padding:10px 5px;background:var(--g);color:var(--k);position:relative;font:600 14px/1.15 Fredoka,sans-serif;overflow-wrap:break-word}
+.tiles button>svg{width:60px;height:60px}.tiles [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--gold)}
+.tick{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--dark);display:none;place-items:center;box-shadow:0 0 0 2px var(--dark)}[aria-pressed=true] .tick{display:grid}.tick .ic{width:16px;height:16px}
+#tally{font-weight:700;align-self:center;font-size:15px;line-height:1.2;flex:0 0 58px}
+.err{color:var(--gold);font-weight:700}.foot{position:sticky;bottom:-32px;margin:0 -20px -32px;padding:12px 20px 18px;background:var(--bg);display:flex;gap:10px}.foot .go{flex:1}
+/* deck */
+header{padding:12px 16px 8px;display:flex;align-items:center;gap:10px}header h1{font-size:24px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.count{font-weight:700;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none;flex:none}.filters button{flex:none;min-height:44px;padding:6px 15px;background:#ffffff1f;color:inherit;font-size:15px}.filters [aria-pressed=true]{background:var(--pink);color:var(--dark)}
+#deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:12px;padding:4px 7% 8px;scrollbar-width:none;scroll-behavior:smooth}#deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:center;border-radius:24px;background:var(--g);color:var(--k);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.card .top{flex:1 1 0;min-height:96px;position:relative;display:grid;place-items:center;overflow:hidden}.card .top:before{content:"";position:absolute;inset:0;background-image:var(--p);opacity:.32}
+.card .top svg{position:absolute;inset:14px 0;width:100%;height:calc(100% - 28px)}
+.card .body{padding:14px 22px 12px;border-top:2px dashed var(--l);position:relative;display:flex;flex-direction:column;gap:7px;background:var(--g)}
+.card .body:before,.card .body:after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}.card .body:before{left:-13px}.card .body:after{right:-13px}
+.card h2{font-weight:400;font-size:clamp(25px,7.6vw,34px);line-height:1.08;text-wrap:balance;overflow-wrap:break-word}.card small{font-size:15px;font-weight:700}
+@media(max-height:680px){.card .top{min-height:44px}.card .top svg{inset:6px 0;height:calc(100% - 12px)}.card h2{font-size:24px}.card .body{padding:10px 20px 8px;gap:4px}.acts{padding-bottom:10px!important}}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 16px 16px}
+.acts button{background:var(--b);color:var(--bk);padding:8px 6px;font-size:15px}.acts [aria-pressed=true]{background:var(--l);color:#3d0b18}
+.used .top,.used .body>*{opacity:.5}.stamp{position:absolute;right:16px;top:16px;z-index:2;background:var(--paper);color:var(--dark);font:600 16px Fredoka,sans-serif;padding:6px 14px;border-radius:9px;transform:rotate(5deg)}
+.move{display:flex;align-items:center;gap:10px;padding:2px 16px 10px}.move .line{width:46px;padding:0;flex:none}.move .go{flex:1}
+.acts .ic{width:19px;height:19px}.acts button{gap:6px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);padding:4px 6px max(6px,env(safe-area-inset-bottom,0px))}
+nav button{flex-direction:column;gap:2px;background:none;color:var(--soft);font-size:13px;padding:6px 2px;border-radius:12px}nav [aria-current=page]{color:var(--gold)}
+.empty{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}.empty svg{width:150px;height:150px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rows li{display:flex;gap:12px;align-items:center;background:var(--g);color:var(--k);border-radius:16px;padding:10px 12px}.rows svg{width:58px;height:58px;flex:none}.rows div{flex:1}.rows b{display:block;font:600 17px/1.2 Fredoka,sans-serif}.rows button{min-height:44px;padding:8px 14px;font-size:14px;background:var(--l);color:#3d0b18}
+.box{background:#ffffff1a;border-radius:18px;padding:16px;display:grid;gap:12px}.code{overflow-wrap:anywhere;font:500 13px/1.4 ui-monospace,monospace;background:var(--deep);padding:10px 12px;border-radius:10px;max-height:92px;overflow:auto;user-select:all}
+/* sheet */
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:90%;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--dark)}dialog::backdrop{background:#2a0410b8}
+.in{padding:20px 20px 26px;display:grid;gap:16px}.in input,.in textarea{border-color:#e2b9b4}.in .chips button{background:var(--pink)}.in .chips [aria-pressed=true]{background:var(--bg);color:#fff}.in .code{background:var(--pink);font:500 15px/1.45 Figtree,sans-serif;white-space:pre-wrap;max-height:none}
+.head{display:flex;gap:10px;align-items:center}.head h2{flex:1}.x{width:46px;padding:0}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;width:max-content;max-width:88%;text-align:center;z-index:9}
+</style></head><body>
+<main id="app"></main><dialog id="sheet" aria-label="Coupon options"></dialog><div id="toast" role="status" hidden></div>
+<script>
+// Shared by the printed book and the web page: palettes, patterns, drawings and the coupons.
+// Palette order: ground, text, accent, second, light
+let BADGE='WIFE';
+const PAL = {
+  berry:['#b3183a','#fff4ee','#ffb3a7','#7d0f2a','#ffe3d6'], blush:['#ffd3d6','#5d1027','#d92b4f','#f598a5','#fff5f2'],
+  navy:['#1d2456','#fff3d9','#ffc94d','#4550a3','#e6e4ff'], butter:['#ffd866','#4a2508','#e4572e','#f2a93b','#fff8df'],
+  teal:['#0e6d74','#f1fff9','#ffc3a0','#0a4b54','#c9f0e6'], peach:['#ffbe98','#54200f','#d8432f','#f28d66','#fff2e4'],
+  plum:['#5a1f5c','#ffeefa','#ff9ec4','#873a87','#f7d2ee'], sky:['#a9ddf5','#12305c','#ef5a5a','#5fb0dd','#f6fcff'],
+  cocoa:['#5b2f1c','#fff1dc','#f6a75b','#824a2f','#ffdfb8'], mint:['#bfeed3','#0f4335','#f0615a','#74cda0','#f7fff9'],
+  coral:['#d43d2f','#fff6ee','#ffd36e','#a82a24','#ffe0d2'], lilac:['#d6c6ff','#33205f','#e8487f','#a78df0','#faf6ff'],
+  fir:['#12513f','#fdf6e0','#f0574b','#1f7a5c','#cfeeda'], cream:['#fff0cf','#5c1a1a','#cf2f3c','#f5b46a','#ffffff'],
+  night:['#101a3a','#f3f0ff','#ff9f8f','#31417f','#ffe9a8'], rose:['#cc2c68','#fff5f9','#ffe07a','#981d4c','#ffd5e4']
+};
+const FONT = { s:"'Shrikhand',serif", l:"'Lilita One',sans-serif", g:"'Gloock',serif", p:"'Pacifico',cursive", f:"'Fredoka',sans-serif", d:"'Limelight',serif" };
+const PAT = {
+  none:()=>'',
+  dots:c=>[24,`<circle cx="6" cy="6" r="2.6" fill="${c}"/><circle cx="18" cy="18" r="2.6" fill="${c}"/>`],
+  stripe:c=>[20,`<path d="M-5 5L5-5M0 20L20 0M15 25L25 15" stroke="${c}" stroke-width="5"/>`],
+  check:c=>[28,`<path d="M0 0h14v14H0zM14 14h14v14H14z" fill="${c}"/>`],
+  wave:c=>[32,`<path d="M0 10q8-10 16 0t16 0M0 26q8-10 16 0t16 0" fill="none" stroke="${c}" stroke-width="2.6"/>`],
+  heart:c=>[34,`<path d="M9 15C-1 8 5 1 9 6c4-5 10 2 0 9zM26 32c-10-7-4-14 0-9 4-5 10 2 0 9z" fill="${c}"/>`],
+  star:c=>[36,`<path d="M9 1l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM27 20l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="${c}"/>`],
+  grid:c=>[22,`<path d="M0 11h22M11 0v22" stroke="${c}" stroke-width="1.6"/>`],
+  scale:c=>[28,`<path d="M0 0a14 14 0 0028 0M-14 14a14 14 0 0028 0M14 14a14 14 0 0028 0" fill="none" stroke="${c}" stroke-width="2.2"/>`],
+  confetti:c=>[40,`<path d="M5 8l7 4M27 5l-3 8M8 28l8-2M30 27l5 6" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`]
+};
+const patt = (n,c)=>{const p=PAT[n](c);return p?`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${p[0]}" height="${p[0]}">${p[1]}</svg>`)}")`:'none'};
+
+// Drawing helpers, on a 200 x 200 field
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
+ E=(x,y,rx,ry,f,t='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${t&&`transform="rotate(${t} ${x} ${y})"`}/>`,
+ R=(x,y,w,h,r,f,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${t&&`transform="rotate(${t} ${x+w/2} ${y+h/2})"`}/>`,
+ P=(d,f)=>`<path d="${d}" fill="${f}"/>`,
+ L=(d,s,w=6)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,
+ H=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 9C-16-2-8-14 0-6 8-14 16-2 0 9z" fill="${f}"/>`,
+ S=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10z" fill="${f}"/>`,
+ G=(t,s)=>`<g transform="${t}">${s}</g>`,
+ T=(x,y,s,f,t,o='')=>`<text x="${x}" y="${y}" font-family="Lilita One,sans-serif" font-size="${s}" fill="${f}" text-anchor="middle" ${o}>${t}</text>`,
+ steam=(x,y,c)=>L(`M${x} ${y}q-9-11 0-21t0-21`,c,5),
+ spiral=(x,y,s,c,w)=>G(`translate(${x} ${y}) scale(${s})`,L('M2 2C-6 6-12-4-4-11 8-20 23-7 18 8 11 27-17 26-25 7-33-16-12-37 10-34',c,w)),
+ moon=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M8-30A30 30 0 1 0 30 8 24 24 0 0 1 8-30z" fill="${f}"/>`;
+const roll=(x,y,s,[g,k,a,b,c])=>G(`translate(${x} ${y}) scale(${s})`,C(0,5,46,'#8a4316')+C(0,0,46,'#dd9445')+spiral(0,3,1.15,'#8a4316',7)+G('rotate(180)',spiral(0,2,1.08,'#fffaf0',6))+C(-3,4,5,'#fffaf0')+P('M-40-2c4 0 7 4 7 9v12c0 6-8 6-8 0-1-7-4-14 1-21z','#fffaf0')+P('M36 6c5 0 6 4 5 9l-2 12c-1 6-8 5-8-1 0-8 0-15 5-20z','#fffaf0'));
+
+const ART = {
+ shoulder:([g,k,a,b,c])=>P('M20 200C20 140 55 128 84 118V92h32v26c29 10 64 22 64 82z',c)+C(100,66,36,b)+C(100,26,18,b)+P('M66 70c6 30 62 30 68 0v-10H66z',b)+[0,1].map(i=>G(i?'translate(200 0) scale(-1 1)':'',R(28,128,50,24,12,a,-24)+R(40,118,15,34,8,a,-10)+R(56,114,15,34,8,a,2)+P('M0 176l34-34 18 14-40 44H0z',a))).join('')+S(26,60,1.2,a)+S(172,48,1.6,a),
+ foot:([g,k,a,b,c])=>[0,1].map(i=>G(i?'translate(200 0) scale(-1 1)':'',P('M46 74C24 78 24 108 34 128c6 16 0 28 6 42 8 18 36 16 38-6 2-18 10-32 10-54 0-26-18-40-42-36z',c)+C(78,56,14,c)+C(56,50,9,c)+C(40,54,8,c)+C(27,63,7,c)+C(19,76,6,c)+E(58,92,17,11,a)+E(59,166,11,11,a))).join('')+H(100,30,1.5,a),
+ back:([g,k,a,b,c])=>P('M18 78C40 58 74 60 82 40h36c8 20 42 18 64 38l-22 34c-10 30-10 50 0 88H40c10-38 10-58 0-88z',c)+L('M100 74v70',b,5)+[80,98,116,134].map(y=>L(`M92 ${y}h16`,b,5)).join('')+H(100,166,2,a)+L('M64 118v34m-9-10l9 11 9-11M136 118v34m-9-10l9 11 9-11',a,6)+C(100,22,22,b),
+ spa:([g,k,a,b,c])=>R(10,122,180,20,10,b)+L('M36 142v50M164 142v50',b,10)+C(38,100,19,c)+P('M58 122c0-26 24-28 44-26s50 0 86 14v12z',c)+P('M92 122c2-30 28-32 50-22l34 8 0 14z',a)+E(38,84,16,9,b)+[[146,60,26,10],[146,44,20,9],[146,30,13,8]].map(q=>E(...q,k)).join('')+steam(66,72,a)+steam(86,66,a),
+ hand:([g,k,a,b,c])=>R(58,92,80,84,30,c)+R(58,40,18,80,9,c,-7)+R(80,24,18,90,9,c,-2)+R(101,28,18,90,9,c,3)+R(121,44,17,80,8,c,8)+R(134,96,20,62,10,c,38)+H(97,136,2.2,a)+R(66,172,64,28,4,a)+S(34,60,1.4,b)+S(172,64,1.7,b),
+ head:([g,k,a,b,c])=>P('M40 200c0-34 30-40 60-40s60 6 60 40z',a)+C(100,112,50,c)+P('M42 118C34 50 70 34 102 36c42 2 62 36 56 84-10-24-22-34-40-40-24 14-54 12-70 14-2 8-4 14-6 24z',b)+L('M78 126q8 7 16 0M108 126q8 7 16 0',k==='#fff'?b:g,4)+L('M92 144q9 7 18 0',a,5)+L('M52 34q-8-10 0-20M84 22q-6-10 2-20M118 22q8-9 2-20M150 36q10-8 4-20',a,6),
+ leg:([g,k,a,b,c])=>P('M58 4h70c4 40-12 58-14 80 10 28-6 50-12 70 6 10 32 12 48 22 6 10-2 18-12 18H76c-8-4-8-16-3-36 4-20-9-42-3-70C66 62 54 40 58 4z',c)+P('M56 4h73c1 10 0 18-2 26H58c-3-8-3-16-2-26z',b)+L('M150 124V44m-15 16l15-17 15 17',a,9)+C(150,144,5,a)+H(36,120,1.8,a)+L('M84 82q10 6 20 0',b,4),
+ belly:([g,k,a,b,c])=>P('M60 200C70 150 58 130 62 96c4-26 22-30 40-24 12 4 16 18 14 30 34 6 46 32 38 58-6 22-22 28-26 40z',a)+C(86,40,25,c)+P('M60 48C52 12 88 4 104 20c-8 14-22 12-28 24-2 14-4 30-16 38-8-10-2-22 0-34z',b)+H(118,140,2.3,c)+L('M74 98c-6 30 6 50 36 60',c,13)+S(170,70,1.6,b)+S(36,120,1.2,b),
+ timer:([g,k,a,b,c])=>R(86,10,28,18,5,a)+R(94,24,12,16,2,a)+R(150,42,22,14,5,a,45)+C(100,114,72,b)+C(100,114,60,c)+P('M100 114V60a54 54 0 1 1-54 54z',a)+C(100,114,7,g)+T(118,140,34,c,'+20'),
+ map:([g,k,a,b,c])=>P('M14 54l56-18v118l-56 18z',c)+P('M70 36l60 18v118l-60-18z',b)+P('M130 54l56-18v118l-56 18z',c)+`<path d="M34 142c20-40 40 10 62-26s28-36 56-24" fill="none" stroke="${a}" stroke-width="7" stroke-dasharray="1 14" stroke-linecap="round"/>`+L('M146 72l20 20m0-20l-20 20',a,9)+C(34,142,9,a),
+ bed:([g,k,a,b,c])=>moon(154,42,.9,a)+S(96,26,1.2,c)+S(52,52,1.6,c)+R(16,74,14,108,6,b)+R(170,104,14,78,6,b)+R(24,130,152,36,6,b)+R(32,102,58,30,14,c)+P('M70 132c10-26 40-24 60-18s44 0 44 18v24H70z',a)+R(66,122,22,38,8,c)+H(126,140,1.5,c),
+ film:([g,k,a,b,c])=>R(26,82,148,98,8,b)+G('rotate(-12 26 82)',R(26,50,148,28,5,c)+[0,1,2,3].map(i=>P(`M${40+i*36} 50h16l-12 28H${28+i*36}z`,a)).join(''))+R(26,80,148,14,2,c)+[0,1,2,3].map(i=>P(`M${34+i*36} 80h16l8 14H${42+i*36}z`,a)).join('')+moon(100,138,.850,c)+S(144,122,1,a)+S(56,152,1.2,a),
+ sun:([g,k,a,b,c])=>[...Array(12)].map((_,i)=>G(`rotate(${i*30} 100 100)`,R(93,6,14,30,7,a))).join('')+C(100,100,56,a)+P('M40 88h120c2 26-14 38-32 36-14-2-18-14-28-14s-14 12-28 14c-18 2-34-10-32-36z',b)+L('M60 102q9 8 18 0M122 102q9 8 18 0',c,5)+L('M88 138q12 8 24 0',b,5),
+ door:([g,k,a,b,c])=>R(46,14,108,172,6,b)+R(58,26,84,160,3,c)+R(70,38,60,44,3,b)+R(70,132,60,40,3,b)+C(130,108,7,a)+G('rotate(6 126 108)',R(102,106,48,66,7,a)+C(126,118,8,c)+T(126,146,17,c,'zzz')+T(126,163,14,c,'shh'))+R(24,186,152,8,3,a),
+ moon:([g,k,a,b,c])=>moon(98,112,2.3,c)+P('M88 42C110 8 160 14 172 62l-34 6C130 48 112 44 92 58z',a)+C(166,74,12,c)+L('M84 58l50 14',b,12)+S(30,40,1.7,a)+S(160,120,1.5,a)+S(126,170,1.2,a)+S(36,176,1,a),
+ spoons:([g,k,a,b,c])=>[[c,0],[a,34]].map(([f,x])=>G(`translate(${x} ${x*.24}) rotate(18 80 90)`,E(76,54,29,41,f)+R(70,90,12,96,6,f)+L('M60 48q3-17 14-22',g,4))).join('')+H(38,150,1.8,a)+H(166,40,1.3,c),
+ pillows:([g,k,a,b,c])=>[[30,146,140,40,a],[42,108,122,42,c],[34,70,126,42,b],[58,36,88,38,a]].map(([x,y,w,h,f],i)=>P(`M${x} ${y}q${w/2} 9 ${w} 0q-7 ${h/2} 0 ${h}q-${w/2}-9-${w} 0q7-${h/2} 0-${h}z`,f)).join('')+S(100,18,1.3,c)+L('M84 128h40',b,4)+H(98,91,1.2,c),
+ bottle:([g,k,a,b,c])=>R(82,8,36,22,5,b)+R(74,26,52,16,6,c)+P('M70 42h60c24 10 26 30 24 60-2 26 4 40 0 62-4 24-104 24-108 0-4-22 2-36 0-62-2-30 0-50 24-60z',a)+[70,86,102,118].map(x=>L(`M${x} 66v98`,b,4)).join('')+H(100,116,3.6,c)+steam(30,70,c)+steam(172,70,c),
+ snack:([g,k,a,b,c])=>R(18,66,72,112,14,c)+R(24,48,60,20,5,a)+E(42,124,10,30,'#5b9b3c',8)+E(64,130,10,32,'#6fb04a',-8)+R(24,146,60,18,2,a)+P('M112 100h64l-30 90z','#dd9a52')+L('M124 106l32 38M164 106l-30 42','#b06f2c',4)+C(144,82,30,c)+C(128,60,21,a)+C(158,58,20,b)+C(144,36,9,'#c9203c'),
+ tray:([g,k,a,b,c])=>E(100,158,90,22,b)+E(100,150,90,22,c)+[136,124,112].map(y=>E(84,y,42,13,'#c97f35')+E(84,y-4,42,12,'#efb668')).join('')+P('M62 100c8-10 40-10 48 0 4 6-2 22-8 22s-2-12-10-12-6 18-13 18-4-16-11-16-10-6-6-12z','#8a4316')+R(76,86,18,12,3,'#ffe79a')+R(140,108,30,38,5,a)+L('M170 116q14 8 0 20',a,6)+steam(154,98,k)+L('M146 90',a),
+ iced:([g,k,a,b,c])=>L('M112 60L124 6l22 0',a,8)+P('M52 58h96l-12 132H64z',c)+P('M56 88h88l-9 96H65z','#a8683a')+P('M56 88h88l-3 28c-20 14-30-8-46 2s-26 8-37 0z','#e7c39b')+[[72,112,-10],[102,108,14],[86,140,20],[114,142,-14]].map(([x,y,t])=>`<g opacity=".55">${R(x,y,20,20,4,'#fff',t)}</g>`).join('')+R(44,46,112,16,8,b)+H(100,166,1.5,c),
+ mugs:([g,k,a,b,c])=>R(18,104,66,66,12,a)+L('M20 118q-20 14 2 34',a,8)+R(116,104,66,66,12,c)+L('M180 118q20 14-2 34',c,8)+E(51,106,30,8,'#6b3517')+E(149,106,30,8,'#6b3517')+H(100,50,4.4,b)+H(51,140,1.5,c)+H(149,140,1.5,a)+R(8,174,184,8,4,b)+L('M54 92q-2-14 14-20M146 92q2-14-14-20',b,5),
+ mug:([g,k,a,b,c])=>R(34,76,104,104,18,c)+L('M138 96q46 6 34 40-8 20-34 18',c,14)+E(86,80,46,11,'#6b3517')+T(86,146,40,a,'shh')+steam(62,62,a)+steam(86,56,a)+steam(110,62,a),
+ whip:([g,k,a,b,c])=>P('M54 112h92l-14 80H68z',b)+P('M60 136h80l-4 24H64z',a)+E(100,108,54,17,c)+E(100,86,42,17,c)+E(100,66,29,14,c)+P('M84 58q2-26 26-32-6 14 8 32z',c)+L('M60 104q40 16 80-6M70 82q32 12 60-4M82 62q20 8 34-2',a,3)+C(108,26,11,'#d11f3f')+L('M110 16q4-12 16-12','#2d7a45',4),
+ car:([g,k,a,b,c])=>S(40,34,1.6,c)+S(92,20,1,c)+S(160,50,1.3,c)+moon(130,36,.5,c)+P('M0 150Q60 120 110 146t90-10v64H0z',b)+P('M30 142c0-18 14-20 26-22l18-26c4-6 50-6 58 0l18 26c22 2 26 8 26 22z',a)+P('M70 118l12-18h18v18zM108 100h18l14 18h-32z',c)+C(64,144,15,k)+C(142,144,15,k)+C(64,144,6,b)+C(142,144,6,b)+H(104,80,1.2,a),
+ roll:p=>roll(100,104,1.75,p)+steam(60,30,p[2]),
+ icing:p=>R(14,60,172,120,16,p[3])+roll(58,96,.9,p)+roll(142,96,.9,p)+roll(100,140,.850,p)+P('M20 0h160v26c0 10-12 10-12 0-4-6-12-4-12 4v26c0 12-15 12-15 0V34c0-8-13-8-13 0v10c0 10-14 10-14 0V30c0-8-14-8-14 0v34c0 12-15 12-15 0V34c0-8-13-8-13 0v6c0 10-14 10-14 0v-8c-2-6-14-6-14-2 0 6-8 4-8-4z','#fffaf0'),
+ dinner:p=>C(100,104,70,p[4])+C(100,104,56,p[3])+roll(100,102,.950,p)+L('M14 40v34q0 10 8 10v90M22 40v36M30 40v34q0 10-8 10',p[2],5)+P('M178 36c14 12 14 50 4 66v74h-8V36z',p[2]),
+ dome:p=>E(100,162,88,14,p[3])+roll(100,122,.950,p)+`<path d="M28 156C24 40 176 40 172 156z" fill="#fff" fill-opacity=".28" stroke="${p[4]}" stroke-width="6"/>`+C(100,58,10,p[2])+L('M52 120q4-28 24-40','#fff',6)+R(16,154,168,10,5,p[4])+T(100,30,24,p[2],'MINE'),
+ blanket:([g,k,a,b,c])=>R(24,70,124,82,38,a)+[56,80,104].map(x=>L(`M${x} 72v78`,c,6)).join('')+E(148,111,32,41,c)+spiral(148,112,.8,a,9)+P('M24 140h110c10 0 10 24 0 24H40c-14 0-20-12-16-24z',a)+[36,52,68,84,100,116].map(x=>L(`M${x} 164v12`,c,4)).join('')+H(78,44,1.8,b)+H(110,34,1.2,c),
+ tub:([g,k,a,b,c])=>[[52,82,19],[80,70,23],[112,76,21],[140,84,17],[98,56,13]].map(q=>C(...q,c)).join('')+P('M18 92h164c0 50-18 72-44 74H62C36 164 18 142 18 92z',a)+R(10,86,180,14,7,b)+L('M58 166l-8 18M142 166l8 18',b,10)+L('M170 86V40q0-14-14-14t-12 12',b,8)+C(40,40,9,c)+C(64,24,6,c)+C(116,24,8,c)+H(100,128,1.8,c),
+ shower:([g,k,a,b,c])=>L('M170 200V44q0-28-34-28t-36 26',b,12)+P('M52 78c0-46 96-46 96 0z',c)+R(46,74,108,12,6,b)+[[60,106],[84,112],[108,104],[134,112],[70,142],[98,146],[124,140],[58,174],[86,180],[112,176],[138,170]].map(([x,y])=>P(`M${x} ${y-11}c12 15 5 22 0 22s-12-7 0-22z`,a)).join(''),
+ polish:([g,k,a,b,c])=>R(64,10,40,82,8,b)+R(52,88,64,18,3,c)+R(34,102,100,86,20,a)+L('M52 124v36',c,7)+[[156,60],[176,84]].map(([x,y],i)=>E(x,y,10,15,i?c:a,20)).join('')+S(158,140,1.7,c)+S(30,56,1.3,c),
+ towels:([g,k,a,b,c])=>[[150,a],[118,c],[86,b]].map(([y,f])=>R(28,y,144,34,16,f)+L(`M150 ${y+17}h-100`,g,3)).join('')+H(100,102,1.2,c)+steam(66,74,c)+steam(100,66,c)+steam(134,74,c),
+ lips:([g,k,a,b,c])=>P('M14 100C44 70 66 48 84 52c8 2 12 8 16 8s8-6 16-8c18-4 40 18 70 48-30 42-56 56-86 56S44 142 14 100z',a)+P('M40 100c22-6 38-18 60-10 22-8 38 4 60 10-20 16-40 18-60 18s-40-2-60-18z',b)+L('M72 134q26 8 48 0',c,7)+H(160,40,1.5,a)+H(36,46,1,a),
+ record:([g,k,a,b,c])=>C(92,112,78,k)+[62,50,38].map(r=>`<circle cx="92" cy="112" r="${r}" fill="none" stroke="${b}" stroke-width="3"/>`).join('')+C(92,112,28,a)+C(92,112,6,c)+L('M150 74V18l36-8v52',a,7)+E(142,76,12,9,a)+E(178,64,12,9,a),
+ candle:([g,k,a,b,c])=>E(100,170,84,18,b)+R(88,66,24,86,4,c)+P('M100 14c22 24 16 46 0 46s-22-22 0-46z','#ffbf3f')+P('M100 34c10 12 8 24 0 24s-10-12 0-24z','#fff3b8')+R(72,150,56,12,6,a)+[[36,1],[164,-1]].map(([x])=>P(`M${x-20} 82h40c0 34-8 42-16 44v32h10v7h-28v-7h10v-32c-8-2-16-10-16-44z`,c)+P(`M${x-17} 98h34c-2 18-8 24-17 24s-15-6-17-24z`,a)).join(''),
+ popcorn:([g,k,a,b,c])=>[[60,64],[84,48],[112,50],[138,66],[100,70],[74,74],[124,78],[98,30]].map(([x,y])=>C(x-7,y,13,'#fff4cf')+C(x+8,y+2,13,'#ffe9a6')+C(x,y-9,12,'#fffbe9')).join('')+P('M42 84h116l-16 106H58z',c)+[0,1,2].map(i=>P(`M${54+i*38} 84h18l${i<1?6:i<2?0:-6} 106h-15z`,a)).join('')+H(100,136,2.4,b),
+ folder:([g,k,a,b,c])=>P('M16 52q0-10 10-10h50l14 16h84q10 0 10 10v100q0 10-10 10H26q-10 0-10-10z',b)+R(34,30,132,100,4,'#fff')+P('M16 82h168v86q0 10-10 10H26q-10 0-10-10z',c)+G('rotate(-10 100 126)',`<rect x="40" y="104" width="120" height="44" rx="6" fill="none" stroke="${a}" stroke-width="5"/>`+T(100,136,26,a,'PRIVATE')),
+ gift:([g,k,a,b,c])=>R(30,92,140,94,6,a)+R(20,68,160,30,6,b)+R(88,68,24,118,0,c)+P('M100 68C60 66 38 20 62 16c24-2 36 30 38 52zM100 68c40-2 62-48 38-52-24-2-36 30-38 52z',c)+P('M96 60C76 54 62 32 68 28c12 0 24 18 28 32zM104 60c20-6 34-28 28-32-12 0-24 18-28 32z',b)+C(100,66,11,b)+L('M112 98q26 18 10 40t18 44',c,8),
+ mistletoe:([g,k,a,b,c])=>G('translate(16 8) scale(.84)',L('M100 0v40','#cf2f3c',7)+[[-62],[-28],[28],[62]].map(([t])=>G(`rotate(${t} 100 44)`,P('M100 44c-22 40-20 90 0 126 20-36 22-86 0-126z',Math.abs(t)>40?'#2f8a55':'#3fa86a')+L('M100 60v90','#1d6239',3))).join('')+C(84,66,13,'#fff')+C(114,68,13,'#fff')+C(100,88,13,'#f7efe2')+P('M100 40C70 44 54 18 66 14c14-2 28 12 34 26zM100 40c30 4 46-22 34-26-14-2-28 12-34 26z','#cf2f3c')),
+ letter:([g,k,a,b,c])=>R(42,14,116,100,5,'#fff')+L('M60 40h80M60 58h66M60 76h74',b,5)+R(16,76,168,104,9,c)+P('M16 86l70 52q14 10 28 0l70-52v-1q0-9-9-9H25q-9 0-9 10z',b)+L('M20 176l54-46M180 176l-54-46',b,4)+C(100,132,22,a)+H(100,133,1.3,c),
+ tools:([g,k,a,b,c])=>G('rotate(-42 100 100)',R(90,56,20,136,8,b)+P('M58 14h70c22 0 28 14 30 28h-30v18H58z',c))+G('rotate(42 100 100)',R(90,50,20,130,8,a)+P('M78 58C58 36 70 8 88 6v28h24V6c18 2 30 30 10 52z',a)+C(100,170,5,g))+H(100,108,1.5,c),
+ laundry:([g,k,a,b,c])=>L('M0 34Q100 58 200 34',k,4)+P('M30 44l20 4 20-1 22 24-14 14-8-6v62H28V80l-8 6L4 72z',a)+P('M112 50h72l-6 60 6 42h-28l-8-52-8 52h-28l6-42z',c)+[[38,38],[66,42],[122,44],[172,38]].map(([x,y])=>R(x,y,8,18,3,b)).join('')+H(50,104,1.5,c)+C(24,176,7,b)+C(98,172,10,b)+C(178,178,6,b),
+ apron:([g,k,a,b,c])=>L('M70 48C66 2 134 2 130 48',b,8)+P('M66 44h68c2 26 12 40 32 46l-8 100H42L34 90c20-6 30-20 32-46z',a)+P('M62 118h76v24c0 20-14 26-38 26s-38-6-38-26z',c)+L('M34 92Q10 98 8 120M166 92q24 6 26 28',b,7)+T(100,92,21,c,'KISS')+H(100,142,1.5,a),
+ quiet:([g,k,a,b,c])=>L('M36 118C28 14 172 14 164 118',c,15)+R(18,96,42,72,18,a)+R(140,96,42,72,18,a)+R(50,100,14,64,6,b)+R(136,100,14,64,6,b)+H(100,118,2.6,a)+[82,100,118].map((x,i)=>L(`M${x} 160v${i==1?18:10}`,c,6)).join(''),
+ books:([g,k,a,b,c])=>[[22,150,130,28,a],[36,122,120,28,c],[18,94,126,28,b]].map(([x,y,w,h,f])=>R(x,y,w,h,5,f)+R(x+w-34,y+5,34,h-10,1,'#fff')).join('')+P('M154 122h36l-5 58h-26z','#e8f7ff')+P('M156 142h32l-3 36h-26z','#7cc5ea')+moon(80,56,1,a)+S(128,40,1.5,c)+S(36,36,1.1,c),
+ yes:([g,k,a,b,c])=>P('M62 130l-16 66 32-14 20 18 10-60zM138 130l16 66-32-14-20 18-10-60z',b)+[...Array(14)].map((_,i)=>G(`rotate(${i*360/14} 100 86)`,C(100,20,16,a))).join('')+C(100,86,66,a)+C(100,86,52,c)+T(100,103,48,a,'YES'),
+ trophy:([g,k,a,b,c])=>L('M52 44H20q0 46 40 50M148 44h32q0 46-40 50',b,10)+P('M48 24h104c2 66-20 96-52 100-32-4-54-34-52-100z',a)+R(90,120,20,32,2,b)+R(58,150,84,34,5,c)+E(100,24,52,9,b)+T(100,92,44,c,'#1')+T(100,175,20,a,BADGE),
+ lock:([g,k,a,b,c])=>L('M66 92V60c0-46 68-46 68 0v32',c,15)+R(40,86,120,98,18,a)+H(100,124,2.6,c)+P('M94 130h12l6 34H88z',c)+S(24,50,1.3,b)+S(176,70,1.6,b),
+ pencil:([g,k,a,b,c])=>G('rotate(40 100 100)',R(82,34,36,112,0,a)+R(94,34,12,112,0,c)+P('M82 146h36l-18 40z','#f3cfa0')+P('M93 170h14l-7 16z',k)+R(82,22,36,14,0,b)+R(82,4,36,20,8,'#f08aa0'))+H(44,50,1.6,a),
+ wild:([g,k,a,b,c])=>R(30,34,86,124,10,b,-14)+R(76,34,90,130,10,c,9)+H(121,100,3.5,a)+S(42,28,1.5,a)+S(176,24,1.3,a),
+ end:([g,k,a,b,c])=>moon(92,104,2.1,c)+H(142,72,3,a)+S(40,36,1.5,a)+S(160,150,1.6,c)+S(116,26,1,c)
+};
+
+const SLOT = {
+ part:{label:'Where',opts:['Foot','Shoulder','Neck','Lower back','Back','Hand','Leg','Scalp','Belly'],art:{Foot:'foot',Shoulder:'shoulder',Neck:'shoulder','Lower back':'back',Back:'back',Hand:'hand',Leg:'leg',Scalp:'head',Belly:'belly'}},
+ min:{label:'How long',opts:['10 minutes','20 minutes','30 minutes','45 minutes','An hour']},
+ lotion:{label:'With',opts:['lotion','cocoa butter','coconut oil','a warm towel','your favorite show on']},
+ time:{label:'Until',opts:['8:00','9:00','10:00','noon']},
+ treat:{label:'What for',opts:['Starbucks','Cinnamon roll','Ice cream','Donut','Taco','French fry','Smoothie']},
+ bake:{label:'What',opts:['Cinnamon Rolls','Cookies','Brownies','Banana Bread','Apple Pie']},
+ pick:{label:'What kind',opts:['Movie','Show','Board Game','Puzzle']},
+ nap:{label:'How long',opts:['One-Hour','90-Minute','Two-Hour','No-Alarm']},
+ hrs:{label:'How long',opts:['One Hour','Two Hours','Three Hours','One Afternoon']}
+};
+// [id, tags, playful?, art, palette, pattern, font, layout, title, small print, slot defaults, needs]
+const M='massage',Z='sleep',K='tuck',B='coffee',N='sweets',W='bath',V='romance',D='dates',Q='help',Y='any';
+const COUPONS = [
+ ['shoulder',M,0,'shoulder','teal','wave','l',1,'One {part} Rub','{min}, or until you melt. No talking required.',{part:'Shoulder',min:'20 minutes'}],
+ ['foot',M,1,'foot','blush','dots','s',2,'One {part} Rub With {lotion}','If my hands get lost, please don’t give them directions.',{part:'Foot',lotion:'lotion'}],
+ ['tuck',K,1,'bed','navy','star','g',1,'The Deluxe Tuck-In','Blankets, forehead kiss, lights off. I may need to check the covers twice.'],
+ ['starbucks',B,0,'iced','mint','none','f',3,'One {treat} Run','Your exact order, every swap and extra pump, delivered to your hands.',{treat:'Starbucks'}],
+ ['rolls',N,0,'roll','cream','check','s',2,'Warm {bake}','Homemade or hot from the bakery. You get the good one from the middle.',{bake:'Cinnamon Rolls'}],
+ ['fullservice',M,1,'spa','plum','scale','d',1,'The Full-Service Massage','Head to toe. Door locked. Nobody is watching the clock.'],
+ ['sleepin',Z,0,'sun','butter','stripe','l',3,'Sleep In Until {time}','{Kids} and I have breakfast handled. You have the whole bed.',{time:'9:00'}],
+ ['burrito',N+' '+Z,1,'blanket','coral','heart','p',2,'Human Cinnamon Roll','I roll you up in a warm blanket. Unwrapping is included.'],
+ ['kiss',V,0,'lips','cream','none','g',1,'One Slow Kiss','Ten-second minimum. Kids may say “ewww.”'],
+ ['lowerback',M,1,'back','peach','grid','f',3,'{part} Rescue','You point, I press. “A little lower” is always allowed.',{part:'Lower back'}],
+ ['extended',K,1,'film','night','confetti','d',2,'Tuck-In: The Extended Edition','Same great tuck-in, now with bonus scenes.'],
+ ['whip',B+' '+N,1,'whip','rose','dots','s',1,'Extra Whipped Cream','On any drink you like. We can save the rest for later.'],
+ ['nap',Z,0,'door','sky','wave','l',3,'One {nap} Nap','Guarded by me personally. Nobody small gets past this door.',{nap:'Two-Hour'}],
+ ['bath',W,1,'tub','lilac','none','p',1,'Warm Bubble Bath','Candles lit, towel ready. Lifeguard on duty if you want company.'],
+ ['laundry',Q,1,'laundry','butter','grid','f',2,'Laundry: Washed, Folded, Done','I’ll take care of the whole pile. And whatever you’ve got on.'],
+ ['icing',N,1,'icing','berry','none','l',1,'Extra Icing','One pan, double the icing. I’ll help with anything that drips.'],
+ ['spoon',Z+' '+K,1,'spoons','teal','scale','g',3,'Big Spoon, All Night','Guaranteed warm. Wandering hands come standard.'],
+ ['belly',M,0,'belly','blush','heart','s',1,'Belly Rub With {lotion}','For you and {baby}. I’ll warm it up in my hands first.',{lotion:'cocoa butter'},'preg'],
+ ['cafedate',B+' '+D,0,'mugs','cocoa','dots','g',2,'Coffee Date for Two','No car seats, no sippy cups. We finish whole sentences and I flirt with you.'],
+ ['earlybed',Z+' '+K,1,'moon','navy','none','p',1,'Early Bedtime','For {kids} first. Then for us. Sleeping is optional.',null,'kids'],
+ ['breakfast',N+' '+Z,1,'tray','sky','check','l',2,'Breakfast in Bed','Served warm. Pajamas optional, for you and the cook.'],
+ ['hand',M,0,'hand','lilac','confetti','f',1,'One {part} Massage','{min} while we watch your show. You keep the remote.',{part:'Hand',min:'20 minutes'}],
+ ['meeting',V,1,'folder','plum','stripe','l',3,'One Grown-Up Meeting','Agenda: confidential. Location: our room. No need to bring anything.'],
+ ['snackrun',N,0,'snack','mint','dots','s',2,'Midnight Snack Run','Any craving, any hour, any weird combination. Zero judgment.'],
+ ['dance',V,0,'record','coral','none','d',1,'One Slow Dance in the Kitchen','Your song, your pace. Standing very close is mandatory.'],
+ ['lastroll',N,0,'dome','fir','stripe','s',1,'The Last Cinnamon Roll','It’s yours. I’ll create a distraction.'],
+ ['shower',W,1,'shower','teal','none','f',3,'Back-Washing Service','Water’s warm, hands are steady. I’m known for being thorough.'],
+ ['quiet',Q,0,'quiet','peach','wave','g',2,'{hrs} of Total Quiet','I take {kids} out of the house. You take the couch, the snacks and the silence.',{hrs:'Two Hours'},'kids'],
+ ['datenight',D,1,'candle','berry','scale','d',1,'Date Night, Fully Planned','Sitter booked, table booked. You just show up looking like that.'],
+ ['wrap',V,1,'gift','fir','star','l',2,'Late-Night Gift Wrapping','Door locked, do not disturb. I’m also very good at unwrapping.'],
+ ['scalp',M+' '+Z,0,'head','butter','none','p',1,'Slow Head Scratches','The kind that make you forget what you were saying.'],
+ ['firstsip',B,0,'mug','navy','grid','s',3,'Coffee Before Words','A hot drink in your hand before anyone asks you for anything.'],
+ ['handyman',V+' '+Q,1,'tools','sky','stripe','l',1,'House Call From the Handyman','Fixes one thing on your list. Tool belt included, shirt is up to you.'],
+ ['polish',W,0,'polish','rose','confetti','f',2,'One At-Home Pedicure','Soak, scrub and polish. Staying inside the lines is not guaranteed.'],
+ ['map',M,1,'map','cream','grid','g',3,'Massage Wherever You Point','You’re the map. I’m happy to take the scenic route.'],
+ ['warmbed',Z+' '+K,1,'bottle','berry','dots','s',1,'Pre-Warmed Side of the Bed','I climb in first and heat it up. Moving over is not guaranteed.'],
+ ['bedtime',Q+' '+K,0,'books','night','none','f',2,'I’ve Got Bedtime Tonight','Bath, books, teeth, water, more water. Then I come tuck you in.',null,'kids'],
+ ['movie',D,1,'popcorn','lilac','stripe','l',1,'{pick} Night, Your Pick','Popcorn, one shared blanket. We may not make it to the end.',{pick:'Movie'}],
+ ['legs',M,1,'leg','fir','wave','p',3,'One Leg Rub','Starts at the ankles. You decide where it stops.'],
+ ['loveletter',V,1,'letter','blush','none','g',2,'One Handwritten Love Letter','Page one is sweet. Save page two for when you’re alone.'],
+ ['rolldinner',N,0,'dinner','cocoa','check','l',1,'Cinnamon Rolls for Dinner','No vegetables. No explanations. Seconds encouraged.'],
+ ['towels',W,1,'towels','peach','none','s',2,'Fresh-From-the-Dryer Towel','Hand-delivered the second you step out. I’ll keep my eyes mostly closed.'],
+ ['pillows',Z,0,'pillows','mint','scale','d',1,'The Pillow Palace','Every pillow in the house, arranged your way. I’ll take whatever mattress is left.'],
+ ['drive',B+' '+D,1,'car','night','star','p',3,'A Drink and a Long Drive','Your drink, your playlist, and parking somewhere with a view like we’re dating again.'],
+ ['mistletoe',V,1,'mistletoe','cream','dots','s',1,'Year-Round Mistletoe','Good for a kiss in July. Mistletoe placement is flexible.'],
+ ['kitchen',Q,1,'apron','coral','check','f',2,'Kitchen Cleaned, Apron On','Dishes, counters, floors. You sit back and enjoy the view.'],
+ ['upgrade',M,1,'timer','sky','confetti','l',1,'The Massage Upgrade','Adds 20 minutes to any rub. May be combined with any other coupon tonight.'],
+ ['yes',Y,1,'yes','plum','none','s',2,'One Automatic Yes','You ask, I say yes. Choose wisely, or don’t.'],
+ ['youwin',Y,1,'trophy','butter','star','g',1,'You Win This One','Ends one debate on the spot. Making up is still on the schedule.'],
+ ['finish',V+' '+K,1,'lock','rose','heart','l',3,'Finish What We Started','For the next time a small person knocks on the bedroom door.',null,'kids']
+].map(([id,tags,wink,art,pal,pat,font,lay,t,d,v,need])=>({id,tags:tags.split(' '),wink,art,pal,pat,font,lay,t,d,v:v||{},need}));
+
+// Fill the slots of a template. Slot words inside titles are title-cased.
+const cap=s=>s.replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+function fill(c,o={}){const v={...c.v,...o.v},kids=o.kids===1?'the kiddo':'the kids',baby=o.babyName||'the baby';
+ const sub=(s,title)=>s.replace(/\{(\w+)\}/g,(m,k)=>k==='kids'?kids:k==='Kids'?kids[0].toUpperCase()+kids.slice(1):k==='baby'?baby:v[k]==null?m:title?cap(v[k]).replace(/^A (?=Warm)/,'a ').replace(/^Your Favorite Show On$/,'Your Show On'):v[k]);
+ return {t:o.t||sub(c.t,1),d:o.d!=null?o.d:sub(c.d),art:v.part?SLOT.part.art[v.part]||c.art:c.art,v}}
+const art=(name,pal)=>`<svg viewBox="0 0 200 200" aria-hidden="true">${ART[name](PAL[pal])}</svg>`;
+const nb=t=>t.replace(/\S+-\S+/g,m=>`<span style="white-space:nowrap">${m}</span>`);
+</script>
+<script>
+// Web page only: more drawings, and every interest with its own coupons.
+Object.assign(ART,{
+ flower:([g,k,a,b,c])=>L('M100 96V190M100 160q-34-4-40-30M100 172q34-4 40-30','#3f9a62',8)+[0,60,120,180,240,300].map(t=>G(`rotate(${t} 100 70)`,E(100,36,19,29,a))).join('')+C(100,70,19,c)+S(34,40,1.4,c)+S(168,60,1.2,c),
+ plant:([g,k,a,b,c])=>[-58,-28,0,28,58].map((t,i)=>G(`rotate(${t} 100 130)`,P('M100 130C76 96 82 50 100 22c18 28 24 74 0 108z',i%2?'#2f8a55':'#52b075'))).join('')+P('M56 124h88l-12 66H68z',a)+R(50,116,100,18,5,c)+H(100,162,1.5,c),
+ pad:([g,k,a,b,c])=>P('M50 62h100c34 0 44 92 26 104-18 10-28-26-44-26H68c-16 0-26 36-44 26C6 154 16 62 50 62z',c)+R(46,86,12,36,3,a)+R(34,98,36,12,3,a)+C(148,88,8,a)+C(148,118,8,b)+C(133,103,8,b)+C(163,103,8,a)+R(86,86,28,9,4,b)+L('M100 60V40q0-14 20-14h30',c,6),
+ dice:([g,k,a,b,c])=>G('rotate(-12 72 116)',R(24,68,94,94,16,c)+[[48,92],[94,92],[71,115],[48,138],[94,138]].map(q=>C(...q,8,g)).join(''))+G('rotate(16 146 74)',R(108,34,72,72,13,a)+[[126,52],[144,70],[162,88]].map(q=>C(...q,7,c)).join('')),
+ puzzle:([g,k,a,b,c])=>P('M30 50h44c-10-26 34-26 26 0h44v44c26-10 26 36 0 26v50H30z',a)+L('M86 170c-8-26 34-26 26 0',g,5)+P('M150 20l34 12-12 34-34-12z',c)+H(86,108,2.4,c),
+ tv:([g,k,a,b,c])=>L('M70 16l30 30 34-34',b,7)+R(16,44,168,116,16,b)+R(28,56,144,92,8,c)+P('M84 78l42 24-42 24z',a)+R(50,162,16,22,3,b)+R(134,162,16,22,3,b),
+ camera:([g,k,a,b,c])=>P('M66 58l12-22h44l12 22z',b)+R(16,54,168,112,16,c)+R(16,92,168,34,0,a)+C(100,110,42,b)+C(100,110,31,c)+C(100,110,19,b)+C(92,102,6,c)+R(150,66,20,13,3,a),
+ bag:([g,k,a,b,c])=>L('M66 70V48c0-38 68-38 68 0v22',b,8)+P('M34 64h132l12 122H22z',a)+R(30,64,140,16,2,c)+H(100,130,4,c)+S(26,34,1.3,c)+S(174,38,1.3,c),
+ hanger:([g,k,a,b,c])=>L('M100 46c0-12 14-10 14-22 0-16-26-16-26 0M100 46L28 96h144z',b,7)+P('M50 84h100l18 100H32z',a)+P('M78 84q22 30 44 0z',c)+[0,1,2,3].map(i=>C(58+i*28,146+(i%2)*14,8,c)).join('')+R(140,96,32,40,4,c)+T(156,124,22,a,'$5'),
+ suitcase:([g,k,a,b,c])=>L('M72 52V28h56v24',b,9)+R(18,50,164,118,16,a)+R(44,50,12,118,0,c)+R(144,50,12,118,0,c)+H(100,108,3,c)+C(48,176,9,b)+C(152,176,9,b),
+ ticket:([g,k,a,b,c])=>G('rotate(-12 100 100)',R(16,56,168,88,10,a)+C(16,100,14,g)+C(184,100,14,g)+`<path d="M134 62v76" stroke="${c}" stroke-width="5" stroke-dasharray="7 8"/>`+S(76,100,3.2,c)+T(158,109,24,c,'2'))+S(40,30,1.4,c)+S(160,172,1.3,c),
+ basket:([g,k,a,b,c])=>L('M42 98C42 14 158 14 158 98',b,10)+C(74,86,20,a)+R(98,56,18,46,7,'#5fae78')+E(134,88,22,13,'#dd9445')+P('M18 98h164l-18 84H36z','#c98a4b')+L('M30 124h140M34 150h132','#8a5a2c',5)+P('M18 98h164v14l-18 14-18-14-18 14-18-14-18 14-18-14-18 14-18-14-22 10z',c),
+ tree:([g,k,a,b,c])=>C(150,46,24,a)+R(64,118,16,66,4,'#7a4a2a')+C(72,86,42,'#3f9a62')+C(46,108,26,'#52b075')+C(100,108,28,'#2f8a55')+P('M0 172q100-26 200 4v24H0z',b)+L('M130 190q-10-22 16-34','#fff',6)+H(72,84,1.6,c),
+ beach:([g,k,a,b,c])=>C(150,44,26,'#ffd274')+P('M0 122q34-18 66 0t68 0 66 0v78H0z',b)+P('M0 156q100-22 200 6v38H0z','#f0d3a0')+G('rotate(-14 84 90)',R(81,36,6,134,3,'#8a5a2c')+P('M20 82C24 12 144 12 148 82z',a)+P('M62 82C62 40 74 28 84 28s22 12 22 54z',c)),
+ teapot:([g,k,a,b,c])=>L('M150 90q44-4 32 34-8 22-36 18',b,10)+P('M48 124L12 84l18-8 30 24z',a)+E(100,122,58,46,a)+E(100,80,34,9,b)+C(100,64,9,b)+R(66,164,68,9,4,b)+H(100,122,2.6,c)+steam(20,64,c),
+ boba:([g,k,a,b,c])=>L('M108 60L122 6',a,13)+P('M50 58h100l-14 132H64z',c)+P('M54 84h92l-11 104H65z','#d9a878')+[[78,176],[96,178],[114,176],[84,160],[104,161],[120,160],[92,145],[111,144]].map(q=>C(...q,8,'#3b1d12')).join('')+R(44,46,112,15,7,b)+H(100,112,1.8,c),
+ choc:([g,k,a,b,c])=>G('rotate(-14 100 100)',R(44,14,112,130,8,'#7a4326')+[0,1,2].map(r=>[0,1,2].map(q=>R(52+q*33,22+r*32,29,27,4,'#94582f')).join('')).join('')+P('M36 92l16 8 16-8 16 8 16-8 16 8 16-8 16 8 16-8v96H36z',a)+H(100,142,2.6,c)),
+ cone:([g,k,a,b,c])=>P('M58 92h84l-42 104z','#dd9a52')+L('M74 100l42 50M126 100l-42 50','#b06f2c',4)+C(72,74,30,a)+C(128,74,30,c)+C(100,42,31,b)+P('M52 86q12 18 24 4t24 4 24-4 24-4v-8H52z',c)+C(100,10,9,'#c9203c'),
+ takeout:([g,k,a,b,c])=>L('M62 66Q100-20 138 66',b,5)+P('M34 66h132l-18 118H52z',c)+P('M34 66l20-20h92l20 20z',a)+H(100,124,3.6,a)+G('rotate(24 150 60)',R(144,0,6,94,3,'#b06f2c')+R(156,0,6,94,3,'#b06f2c')),
+ pot:([g,k,a,b,c])=>steam(74,54,c)+steam(100,48,c)+steam(126,54,c)+R(6,98,188,18,9,b)+P('M30 90h140v66q0 26-26 26H56q-26 0-26-26z',a)+R(24,78,152,16,8,c)+C(100,72,9,b)+H(100,136,2.8,c),
+ mixer:([g,k,a,b,c])=>L('M152 14L104 92',b,9)+P('M20 92h160c0 58-32 88-80 88S20 150 20 92z',a)+P('M32 92c8-26 34-18 44-24s30-14 42 0 40-2 50 24z',c)+R(12,86,176,14,7,b)+[[60,130],[86,146],[114,132],[140,144]].map(q=>C(...q,6,c)).join('')+R(68,176,64,10,5,b),
+ paint:([g,k,a,b,c])=>P('M100 28c54 0 88 32 84 70-4 30-36 22-50 28-20 10 8 48-34 52C48 178 14 142 16 98 18 56 54 28 100 28z',c)+C(62,74,14,a)+C(100,58,13,b)+C(140,78,13,'#ffc94d')+C(48,112,13,'#52b075')+C(72,146,13,'#5fb0dd')+G('rotate(40 150 140)',R(145,84,10,70,4,b)+P('M143 154h14l-7 28z',a)),
+ yarn:([g,k,a,b,c])=>G('rotate(30 100 90)',R(60,6,7,170,3,b)+C(63,8,9,c))+G('rotate(-30 100 90)',R(132,6,7,170,3,b)+C(135,8,9,c))+C(100,112,58,a)+L('M52 88q50-20 96 6M44 112q60-22 112 8M52 140q50-26 100 4M80 60q40 40 32 108',c,5)+L('M146 146q30 30 46 8',a,6),
+ mat:([g,k,a,b,c])=>C(100,46,17,c)+P('M82 66h36l6 54H76z',a)+L('M84 74L46 120M116 74l38 46',c,12)+L('M40 142q60-34 120 0M160 142q-60 26-120 0',b,20)+R(12,166,176,16,8,a)+C(160,34,16,'#ffd274'),
+ paw:([g,k,a,b,c])=>E(100,136,46,38,a)+E(44,92,19,26,a,-22)+E(82,58,19,28,a,-6)+E(122,58,19,28,a,6)+E(158,94,19,26,a,22)+H(100,138,2.4,c),
+ stars:([g,k,a,b,c])=>G('rotate(-32 100 90)',R(30,70,92,34,5,a)+R(118,64,44,46,6,c)+R(20,74,14,26,4,b))+L('M92 112L62 190M100 112v78M108 112l34 78',b,7)+S(34,36,2,c)+S(80,22,1.1,c)+S(172,126,1.6,c)+S(30,124,1.1,a),
+ jar:([g,k,a,b,c])=>R(40,40,120,34,8,b)+R(30,76,140,96,20,a)+R(48,98,104,48,8,c)+H(100,122,2.2,a)+E(168,170,24,16,'#8fcf8a')+E(168,170,16,10,'#d6f2c6')+S(26,40,1.5,c)+S(176,40,1.3,c),
+ brush:([g,k,a,b,c])=>G('rotate(38 100 100)',R(88,104,24,92,11,a)+E(100,62,38,54,a)+E(100,62,28,43,c)+[42,56,70,84].map(y=>[86,100,114].map(x=>C(x,y,3.6,b)).join('')).join(''))+S(34,60,1.6,c)+S(166,154,1.4,c),
+ broom:([g,k,a,b,c])=>G('rotate(24 100 100)',R(95,-6,10,120,5,'#b06f2c')+R(72,108,56,16,5,a)+P('M72 124h56l16 60H56z','#ffc94d')+L('M84 130l-8 48M100 130v48M116 130l8 48','#c98a1f',4))+S(42,50,1.8,c)+S(160,70,1.4,c)+S(162,164,1.2,a),
+ pram:([g,k,a,b,c])=>P('M30 90a62 62 0 0 1 62-62v62z',b)+P('M30 90h124c0 38-24 58-62 58S30 128 30 90z',a)+L('M154 90l20-36h16M60 146l70 26M126 146l-70 26',b,7)+C(56,176,14,c)+C(130,176,14,c)+H(92,116,2,c),
+ carwash:([g,k,a,b,c])=>P('M14 146c0-18 16-22 30-24l22-32c4-6 64-6 68 0l22 32c22 2 30 6 30 24z',a)+P('M62 120l16-22h20v22zM106 98h20l16 22h-36z',c)+C(56,148,17,k)+C(144,148,17,k)+C(56,148,7,b)+C(144,148,7,b)+[[40,70,14],[66,48,19],[100,40,14],[132,54,18],[160,76,12],[84,66,9]].map(q=>C(...q,c)).join(''),
+ mic:([g,k,a,b,c])=>G('rotate(34 100 100)',P('M84 84h32l-8 104H92z',b)+C(100,56,36,c)+R(64,74,72,13,5,a)+L('M76 40l48 34M124 40L76 74',a,4))+L('M34 130V90l24-6v38',a,6)+E(27,131,9,7,a)+E(51,123,9,7,a)
+});
+// key, label, group, drawing, colors, coupons. Coupon: "Title|Small print|drawing"; a leading ~ marks the playful ones.
+const GROUPS=['Pampering','Rest','Drinks and treats','Food','Romance','Going out','Staying in','Hobbies','Help at home'];
+const IDEAS=[
+['massage','Massages',0,'shoulder','teal','Five-Minute Neck Rescue|Walk up to me any time, turn around, point.|shoulder;Hands-Only Break|Palms, wrists, every finger. You hold nothing.|hand;Lap Pillow Head Rub|Your head in my lap for one whole episode.|head'],
+['bath','Baths',0,'tub','lilac','Bath With the Door Shut|Nobody knocks. Nobody asks where anything is.|door;The Full Bath Setup|Candles, music, towel, robe and a snack within reach.;Epsom Salt Foot Soak|I fill it, warm it up and dry your toes.|foot;Bath and a Book|I run the water. You read until your fingers wrinkle.|books;Robe Warming|Your robe, straight from the dryer, right as you step out.|towels'],
+['skin','Skincare and masks',0,'jar','mint','Face Mask Night|We both wear one. Photos are strictly forbidden.;New Skincare Pick|Choose one thing you’ve been eyeing. It’s on me.|bag;Cucumber Slice Service|You lie back. I place them with great precision.;Cool Washcloth and Quiet|Ten minutes, feet up, lights low.|towels;~Full-Body Lotion Service|I don’t miss a spot. I double-check.|spa'],
+['hair','Hair play',0,'brush','peach','Hair Brushing, 100 Strokes|Counting out loud is optional.;Wash and Blow-Dry at Home|Salon chair, salon chat, terrible salon gossip.|shower;Braid Attempt|I’ve watched one video. Lower your expectations.|head;Salon Trip on Me|Cut, color or just the good shampoo.|bag;~Hands in Your Hair|One long kiss, both my hands busy.|lips'],
+['nails','Nails',0,'polish','rose','At-Home Manicure|You pick the color. I stay mostly on the nail.|hand;Salon Pedicure on Me|The massage chair. The long version.|foot;Polish Shopping|Three new colors, no wrong answers.|bag;Drying Time Butler|I feed you snacks until your nails are dry.|snack;Matching Nails|I’ll wear your color for a whole day.'],
+['newclothes','Getting dressed up',0,'hanger','plum','One New Outfit|You try things on. I hold bags and say wow.|bag;Get-Ready Hour|One full hour, no interruptions, your music on.|record;Jewelry Clasp Service|I do the tiny clasps. I linger a little.|lock;Dress Up for No Reason|We both look great and go nowhere special.|candle;~Zipper Assistance|Up before we leave. Down when we get home.'],
+['sleep','Sleeping in',1,'sun','butter','Alarm Clock Amnesty|I turn it off. The morning can wait.|timer;Fresh Sheets Tonight|Washed, made and turned down before you get there.|bed;Whole Bed to Yourself|Starfish position approved.|pillows'],
+['naps','Naps',1,'moon','sky','Couch Nap Protection|Blanket on, TV low, everyone hushed.|blanket;Car Nap|You recline. I drive the long way.|car;Nap Before Dinner|You wake up and the food is ready.|pot;Rainy Day Nap|Windows cracked, blankets up, phones away.|pillows;~Nap for Two|Some actual napping may occur.|spoons'],
+['tuck','Being tucked in',1,'bed','navy','Bedtime Story for You|I read. You fall asleep before the good part.|books;Tuck-In With Tea|Something warm on the nightstand and a kiss on the head.|mug;Phone Down, Lights Off|I plug in your phone, get your water and hit the switch.|moon;The Burrito Tuck|Edges tucked tight all the way to your toes.|blanket;Song Before Sleep|One lullaby, sung badly, just for you.|record'],
+['cuddle','Cuddling',1,'spoons','coral','Couch Cuddle, No Phones|One full hour of nobody moving.|blanket;Little Spoon Pass|Your turn or mine. You decide.;Morning Five|Five more minutes in bed, held onto.|sun;Come Here Hug|A long one. You let go first.|end;~Cuddle, Then See|No agenda. Open to suggestions.|bed'],
+['coffee','Starbucks and coffee',2,'iced','mint','Coffee in Bed|Made right and handed to you before your feet hit the floor.|mug;Afternoon Pick-Me-Up|I show up at 2:00 with your usual.;Try Something New|You order the weird seasonal one. I’ll trade if you hate it.|mugs'],
+['tea','Tea',2,'teapot','fir','Tea Made Just Right|Steeped the correct number of minutes. I set a timer.;Tea and Ten Minutes|A hot cup you get to finish hot.|timer;New Tea Tasting|Three kinds, tiny cups, serious opinions.|mugs;Afternoon Tea at Home|Little sandwiches. Pinkies out.|tray;Goodnight Cup|Something calm, delivered to bed.|moon'],
+['cocoa','Hot chocolate',2,'mug','cocoa','Hot Chocolate, Loaded|Marshmallows, whipped cream, sprinkles, all of it.|whip;Cocoa and Lights|Two cups and a slow drive to look at the houses.|car;Cocoa by the Fire|Or by a video of a fire.|blanket;Secret Stash Cocoa|The good kind I hide in the back.|choc;~Marshmallow Mustache|I’ll take care of that for you.|lips'],
+['boba','Boba and smoothies',2,'boba','lilac','One Boba Run|Your sweetness level, your ice level, extra pearls.;Smoothie Delivery|Made or bought, brought right to you.|iced;Boba Date|Two straws, one table, no hurry.|mugs;Refill, No Questions|A second one in the same day.;Try Every Topping|One drink, unreasonable amounts of stuff in it.'],
+['sweets','Cinnamon rolls',2,'roll','cream','Bakery Morning|We go early and get them while they’re warm.|bag'],
+['choc','Chocolate',2,'choc','cocoa','Emergency Chocolate|Delivered within the hour. No explanation needed.;The Good Box|Fancy chocolates. You don’t have to share.|gift;Chocolate-Dipped Everything|Strawberries, pretzels, whatever we’ve got.;Brownie Edge Rights|Every corner piece is yours.|dome;~Melted Chocolate Night|Napkins provided. Barely.|candle'],
+['icecream','Ice cream',2,'cone','sky','One Ice Cream Run|Any flavor, any hour.;Sundae Bar at Home|Every topping in the store.|whip;Two Scoops, No Sharing|I keep my spoon to myself.;Pint and a Show|You get the first bite and the last.|tv;~Ice Cream in Bed|Drips will be dealt with.|bed'],
+['breakfastf','Breakfast',3,'tray','butter','Pancakes From Scratch|Shaped like hearts. Or blobs. We’ll see.;Brunch Out|You order sweet and savory.|mugs;Breakfast for Dinner|Pajamas encouraged.|moon;Eggs Exactly Your Way|Sent back as many times as you like.|pot;Diner Booth Date|Bottomless coffee and one shared plate of fries.|mug'],
+['takeout','Takeout',3,'takeout','berry','Takeout, Your Pick|I won’t say “I don’t care, what do you want?”;Eat It From the Box|No dishes. Feet on the couch.|tv;The Good Place|The one we save for special occasions. It’s Tuesday.|candle;Extra Appetizers|Order dinner made entirely of starters.;Delivery to Bed|I get the door. You stay put.|bed'],
+['dinner','Home-cooked dinner',3,'pot','peach','Dinner, Start to Finish|I plan it, shop it, cook it and clean it.;Your Comfort Food|The one from when you were a kid.;Candles on a Weeknight|Same spaghetti, better lighting.|candle;Fancy Night In|Cloth napkins, three courses, one waiter.|dinner;~Chef in an Apron|Just the apron is negotiable.|apron'],
+['snacks','Snacks',3,'snack','mint','Snack Basket Refill|All your favorites, restocked and hidden from everyone.|basket;Gas Station Spree|Anything you can carry.|car;Snack Plate Dinner|Cheese, crackers, pickles, zero cooking.|tray;Hands Off My Fries|Yours are yours. I ordered my own.;Popcorn, Made Properly|Real butter. Shaken twice.|popcorn'],
+['bake','Baking',3,'mixer','blush','Bake Together|You’re in charge. I measure and lick the spoon.;You Bake, I Clean|Every bowl, every pan, the flour on the ceiling.|apron;New Baking Gadget|The one you keep looking at.|gift;Cookies Tonight|Slightly underbaked, the way they should be.|roll;~Flour on Your Nose|I’ll get it. And anywhere else it landed.|lips'],
+['romance','Romance',4,'letter','blush','Ten Things I Love About You|Said out loud, with eye contact.|end;Flowers for No Reason|Delivered on a completely ordinary day.|flower;How We Met, Retold|My version, with all the good parts.|books;Hand-Holding Walk|Around the block, no destination.|tree'],
+['kissing','Kissing',4,'lips','cream','Forehead Kisses, Set of Ten|Spread across one day. I keep count.;Kiss Before Leaving|A real one, not the drive-by kind.|door;Kiss at Every Red Light|Good for one full drive.|car;Good Morning Kiss|Before coffee. That’s true love.|mug;~Teenager Kissing|On the couch, like someone’s parents are upstairs.|lock'],
+['flirt','Flirting',4,'end','rose','Flirty Texts All Day|You’ll be smiling at your phone in public.|letter;Compliment Every Hour|One full day, no repeats.|timer;First Date Rerun|I pick you up at the front door and act nervous.|door;Wink Across the Room|Good at any family gathering.|sun;~Secret Signal|You give the look. I wrap up the conversation.|lock'],
+['dancing','Dancing',4,'record','coral','Living Room Dance Party|Your playlist. My worst moves.;Slow Song Rule|Next slow song, wherever we are, we dance.|end;Dance Lesson for Two|Online or in a studio. I’ll step on fewer toes.|ticket;Car Dancing|Full commitment at every stoplight.|car;~One Dance, Lights Off|Your song, my hands on your hips.|moon'],
+['dates','Date nights',5,'candle','berry','Dress-Up Dinner|Reservation made. I iron a shirt.|dinner;Dessert-Only Date|We skip straight to the good part of the menu.|whip;Surprise Date|You get a dress code and nothing else.|gift;Day Date|Lunch, a wander, home before dark.|sun;Recreate Our First Date|Same place or close enough.|map'],
+['shopping','Shopping',5,'bag','rose','Shopping Trip, No Sighing|I carry everything and never look at the time.;Wander Every Aisle|We came for one thing. Take two hours.|map;Treat Yourself Pass|One thing you’d normally put back.|gift;Honest Opinions|I say more than “looks good.”|hanger;Empty Your Cart|I check out the thing you saved for later.|yes'],
+['thrift','Thrifting and antiques',5,'hanger','butter','Thrift Store Afternoon|As many stores as you want.;Find Me an Outfit|You pick it. I wear it to dinner.;Garage Sale Saturday|Up early, small bills, coffee in hand.|mug;Bring Home the Weird Thing|No matter where we have to put it.|gift;Antique Mall Marathon|I will look at every single booth with you.|map'],
+['drives','Long drives',5,'car','night','Drive With No Destination|You say left or right. I just steer.|map;Sunset Drive|Best view we can find within the hour.|sun;Playlist Control|Every song is your call.|record;Small Town Saturday|Pick a dot on the map. We eat lunch there.;~Scenic Overlook|We park. The view is mostly you.|stars'],
+['trips','Weekend trips',5,'suitcase','teal','One Night Away|Hotel robes, no chores, late checkout.;I Pack, You Relax|Bags, snacks, chargers, all of it.;Plan Your Dream Trip|Maps out, budget pretend.|map;Hotel Pool Day|We don’t even have to go far.|beach;~Do Not Disturb|The sign goes on the door and stays there.|door'],
+['outdoors','Walks and picnics',5,'tree','fir','Picnic, Packed by Me|Blanket, sandwiches, the good chips.|basket;Slow Walk|Your pace, and we stop to look at things.;Trail of Your Choice|Short and pretty beats long and steep.|map;Park Bench Hour|People-watching with running commentary.;Hammock Time|I push. You drift.|moon'],
+['beach','Beach and water',5,'beach','sky','Beach Day, I Carry It All|Umbrella, cooler, chairs, my dignity.;Lake Afternoon|Toes in, phones off.;Pool Float Service|Drinks delivered to your floatie.|iced;Watch the Waves|Nowhere to be until sunset.|sun;~Sunscreen Duty|Thorough coverage. Several checks.|back'],
+['live','Concerts and shows',5,'ticket','plum','Tickets for Two|You choose the show.;Live Music Night|Anywhere small with a band and a stool.|record;Theater Date|Musical, play or school production.;Sing It Loud|Drive to the show with the album on full.|car;Comedy Night|I laugh at the comedian. You laugh at me.|mic'],
+['movies','Movies',6,'popcorn','lilac','Theater Trip, Big Popcorn|Good seats, extra butter, you hold the bucket.|ticket;Your Favorite, Again|I’ll watch it for the ninth time and still react.|tv;Blanket Fort Cinema|Pillows, string lights, two seats.|pillows;Trilogy Day|All three. Pajamas the whole time.|tv;~Back Row Seats|I couldn’t tell you what the movie was about.|ticket'],
+['tvshows','TV binges',6,'tv','navy','One More Episode|Granted, as many times as you ask.;Remote Control Rights|For the entire weekend.;No Watching Ahead|I swear on my snacks.|popcorn;Reality TV, No Comments|I’ll even learn their names.;Season Finale Party|Themed snacks and full silence.|snack'],
+['games','Board and card games',6,'dice','mint','Game Night, Your Rules|House rules are whatever you say.;Best of Three|Loser does the dishes.|apron;New Game on Me|Pick one from the shelf we always walk past.|bag;Game Night With Friends|I invite, I host, I clean up.|mugs;~High-Stakes Cards|We decide what we’re betting.|wild'],
+['video','Video games',6,'pad','night','Co-op Night|You take player one.;Player Two Reporting|Any game you want, no complaints.;Couch Gaming Marathon|I handle snacks and refills.|snack;One New Game|Your wishlist, my treat.|gift;Boss Fight Support|I cheer. I don’t backseat drive.|trophy'],
+['reading','Reading',6,'books','peach','Bookstore Date|An hour to browse and one to bring home.|bag;Uninterrupted Chapter|Or five. I’ll guard the couch.|quiet;Read Side by Side|Same blanket, different books.|blanket;I’ll Read Your Favorite|All of it, and we’ll talk about it.;~Read Me the Good Part|Out loud. Slowly.|letter'],
+['puzzles','Puzzles',6,'puzzle','coral','Puzzle Night|I sort the edges. You get the last piece.;New Puzzle|1,000 pieces, your choice of picture.|gift;The Table Is Yours|Nobody touches it until it’s done.|door;Crossword Partner|I know sports and nothing else.|pencil;Escape Room Date|You solve it. I hold the flashlight.|lock'],
+['crafts','Crafts',7,'yarn','lilac','Craft Store Trip|I push the cart and ask no questions.|bag;Craft Afternoon|A few hours, a clear table and no one needing you.;Make Something Together|Mine will be worse. That’s the fun part.|paint;Supply Refill|Yarn, paint, paper, glue. Fully restocked.;Hang It on the Wall|Your latest creation, level and centered.|tools'],
+['art','Painting and drawing',7,'paint','cream','Paint Night In|Two canvases, one reference picture, big differences.;Museum Date|We make up stories about the portraits.|ticket;New Art Supplies|The nice ones, not the ones the kids get.|gift;Portrait Session|I draw you. Please be kind.|pencil;~Draw Me Like That|You pose or I do. We’ll flip a coin.|candle'],
+['music','Music',7,'mic','plum','A Playlist Made for You|Every song has a reason. Ask me why.|record;Karaoke for Two|I’ll do the duet parts.;Vinyl Night|One album, both sides, no skipping.|record;Shower Concert|You sing. I applaud through the door.|shower;Request Hour|I’ll sing or hum anything you call out.'],
+['photo','Photos',7,'camera','teal','A Photo Session|I take as many as it takes to get the good one.;Family Photo Wrangling|I get everyone dressed and smiling.;Print the Good Ones|Off the phone, into frames, onto the wall.|gift;Photo Book, Done|The one we keep saying we’ll make.|books;Photo Booth Date|Four poses. At least one is a kiss.|lips'],
+['garden','Plants and gardening',7,'plant','fir','Plant Shopping|Yes, you have room for one more.;Garden Helper|I dig where you point.;Watering Duty|I keep them alive for a whole week.;Fresh Flowers|In your favorite color, already in a vase.|flower;Porch Pots, Planted|You choose, I haul the dirt.|flower'],
+['fitness','Yoga and fitness',7,'mat','mint','Workout Without Interruptions|I handle everything until you’re done.;Stretch Session|I hold your feet and count.;Workout Buddy|I show up and complain only a little.|timer;Class on Me|Yoga, spin, swim, whatever sounds good.|ticket;~Partner Yoga|We may get stuck. I’m fine with that.|spoons'],
+['pets','Animals',7,'paw','butter','Pet Duty Is Mine|Walks, bowls, litter, all of it for a week.;Zoo or Aquarium Day|We stay at your favorite as long as you want.|ticket;Go Pet Some Dogs|Shelter visit. Bringing one home requires a meeting.;Cute Animal Videos|I send you ten and watch every one you send me.|tv;Farm Day|Goats will be fed.|tree'],
+['stars','Stargazing',7,'stars','navy','Backyard Stargazing|Blanket down, blanket up, cocoa between.;Meteor Shower Date|I set the alarm and carry you if needed.|moon;Drive Past the City Lights|Far enough to see the good ones.|car;Moonlit Walk|Coats on, hand in my pocket.|moon;~One Blanket Only|It’s cold out. We’ll have to share.|blanket'],
+['help','Chores done',8,'broom','coral','Dishes for a Week|Loaded, unloaded, wiped down. Not your problem.|apron;Grocery Run|Your list, plus something you didn’t ask for.|bag;Bathroom Deep Clean|The whole thing. Even behind the toilet.;Dinner and Dishes|You don’t set foot in the kitchen.|pot;Skip a Chore|Hand me the one you hate most.|yes'],
+['quiet','Quiet time',8,'quiet','peach','An Hour Alone|No questions, no noise, no “where’s the…”|timer;Out-of-the-House Pass|Go anywhere. I’ve got things here.|car;Do Not Disturb Evening|You disappear. I run interference.|door;Silent Morning|Nobody talks to you until you talk first.|mug;Alone in Target|As long as you want. I won’t text.|bag'],
+['kidduty','Breaks from kid duty',8,'pram','sky','Morning Shift|Breakfast, clothes, shoes, both shoes.|sun;Night Shift|Every wake-up is mine tonight.|moon;Meltdown Substitute|Tag me in. I’ve got this one.|trophy;Solo Outing With the Kids|We leave. You stay. The house is silent.|car;Lunches Packed|A full week, crusts handled.|basket'],
+['carcare','Car care',8,'carwash','teal','Car Wash and Vacuum|Including the fries under the seat.;Full Tank Fairy|You’ll never see the light come on this month.|car;Warmed-Up Car|Started, scraped and toasty before you leave.|bottle;Oil Change Handled|I take it in. You keep your Saturday.|tools;Chauffeur for a Day|Door opened. Radio yours.'],
+['organize','Organizing',8,'towels','butter','One Closet, Conquered|You say keep or go. I do the lifting.|hanger;Junk Drawer Showdown|Emptied, sorted, slightly embarrassing.|tools;Pretty Bins and Labels|I buy them and I use them.;Paper Pile, Gone|Sorted, filed or recycled.|folder;Pantry Reset|Everything faces forward for one glorious day.|basket'],
+['projects','House projects',8,'tools','sky','Finish the Unfinished One|You know which one. So do I.;Hang the Thing|The picture that’s been on the floor for months.|pencil;Rearrange the Furniture|As many times as it takes.;Paint One Room|Your color. I do the edges.|paint;~Measure Twice|I’ll wear the tool belt. You supervise closely.|lock']
+];
+const ANY='Get Out of Trouble|One small thing, instantly forgiven.|lock;Last Bite|Whatever it is, the last one is yours.|dome;Thermostat Control|One full day at your temperature.|sun;Coin Toss Override|Heads or tails, you win.|yes;Ask Me Anything|Honest answer guaranteed.|letter;Two-for-One|Redeem any two coupons on the same day.|wild;Rain Check|Turns any used coupon back into a fresh one.|gift;Pick for Me Pass|You hate deciding tonight. I decide.|map'.split(';');
+const OLDTAG={movie:'movies',drive:'coffee drives',datenight:'dates',dance:'romance dancing',kiss:'romance kissing',breakfast:'breakfastf sleep',spoon:'cuddle tuck',nap:'sleep naps',polish:'bath nails',scalp:'massage hair',quiet:'quiet help',kitchen:'help',snackrun:'sweets snacks',firstsip:'coffee',bedtime:'tuck kidduty',mistletoe:'romance kissing',starbucks:'coffee',whip:'coffee',loveletter:'romance',pillows:'sleep'};
+const POOL=(()=>{const pk=Object.keys(PAL),pt=Object.keys(PAT),fk=Object.keys(FONT);let n=0;
+ const mk=(s,key,a0,p0,i)=>{const w=s[0]==='~',[t,d,a]=s.replace(/^~/,'').split('|');n++;return{id:key+'.'+i,tags:[key],wink:w?1:0,art:a||a0,pal:i?pk[(pk.indexOf(p0)+i*5+(n%3))%16]:p0,pat:pt[n%10],font:fk[(n*5)%6],t,d,v:{}}};
+ return[...COUPONS.map(c=>({...c,tags:OLDTAG[c.id]?OLDTAG[c.id].split(' '):c.tags})),...IDEAS.flatMap(([k,,,a,p,s])=>s.split(';').map((x,i)=>mk(x,k,a,p,i))),...ANY.map((x,i)=>mk(x,'any','yes',pk[i*2],i))]})();
+</script>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),app=$('#app'),sheet=$('#sheet');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const I={heart:'M12 20C2 13 4 4 9 5c2 0 3 2 3 3 0-1 1-3 3-3 5-1 7 8-3 15z',edit:'M4 20l1-5L16 4l4 4L9 19z',check:'M5 13l5 5L20 6',cards:'M4 7h11v13H4zM8 7V4h12v13h-5',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4',shuffle:'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
+const ic=(n,f)=>`<svg class="ic" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+BADGE='MVP';
+const LIKES=IDEAS.map(([k,l,g,a,p])=>[k,l,a,p,g]),PER=4;
+const blank={v:1,step:'who',role:'giver',link:{from:'',to:'',phone:'',email:''},prof:{seed:1,likes:[],other:'',kids:null,preg:false,order:'',sore:'',wake:'9:00',tone:'wink'},fav:[],edit:{},own:[],used:[],view:'book',filter:'all'};
+let S=structuredClone(blank),mem=false;
+try{const o=JSON.parse(localStorage.getItem('coupons-for-two'));if(o&&o.v===1)S={...S,...o,link:{...S.link,...o.link},prof:{...S.prof,...o.prof}}}catch{mem=true}
+S.prof.likes=S.prof.likes.filter(k=>LIKES.some(l=>l[0]===k));if(!S.link.from)S.link.to='';
+let picked=[],at='',db=null,live=false,remoteUsed=null;
+const save=()=>{try{localStorage.setItem('coupons-for-two',JSON.stringify(S))}catch{mem=true}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2800)};
+const lum=h=>[1,3,5].reduce((s,i,n)=>s+parseInt(h.substr(i,2),16)/255*[.3,.59,.11][n],0);
+const vars=n=>{const p=PAL[n];return `--g:${p[0]};--k:${p[1]};--a:${p[2]};--b:${p[3]};--l:${p[4]};--bk:${lum(p[3])>.45?p[1]:'#fff'}`};
+
+/* Build the deck from her answers */
+const hash=t=>{let h=2166136261;for(const x of t)h=Math.imul(h^x.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+const others=()=>[...new Set(S.prof.other.split(',').map(s=>s.trim()).filter(Boolean))].slice(0,10);
+const total=()=>(S.prof.likes.length+others().length)*PER;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+/* Every thing picked is worth PER coupons, drawn at random (by seed) from that interest's pool */
+function deck(){
+ const p=S.prof,likes=[...p.likes].sort((a,b)=>LIKES.findIndex(l=>l[0]===a)-LIKES.findIndex(l=>l[0]===b)),keep=new Set([...S.fav,...Object.keys(S.edit),...S.used.map(u=>u.id)]);
+ const ok=c=>(p.tone==='wink'||!c.wink)&&!(c.need==='preg'&&!p.preg)&&!(c.need==='kids'&&!p.kids),order=c=>(keep.has(c.id)?0:1)+hash(p.seed+c.id)/4294967296;
+ const avail=POOL.filter(ok).map(c=>[order(c),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),taken=new Set(),got=[];
+ const take=(c,k)=>{taken.add(c.id);got.push({...c,v:{...c.v},pick:k})};
+ let short=0;for(const k of likes){const mine=avail.filter(c=>c.tags.includes(k)&&!taken.has(c.id)).slice(0,PER);mine.forEach(c=>take(c,k));short+=PER-mine.length}
+ for(const c of avail){if(!short)break;if(!taken.has(c.id)&&c.tags.some(t=>t==='any'||likes.includes(t))){take(c,'any');short--}}
+ for(const c of POOL)if(!taken.has(c.id)&&S.fav.includes(c.id))take(c,'any');
+ for(const c of got){
+  if(c.id==='sleepin'){c.v.time=p.wake;if(!p.kids)c.d='Breakfast is handled. You have the whole bed.'}
+  if(c.id==='shoulder'&&p.sore)c.v.part=p.sore;
+  if(c.id==='starbucks'&&p.order.trim())c.d=p.order.trim()+', exactly how you like it, delivered to your hands.';
+  if(!p.kids){if(c.id==='kiss')c.d='Ten-second minimum. No upper limit.';if(c.id==='nap')c.d='Guarded by me personally. Nobody gets past this door.';if(c.id==='cafedate')c.d='Phones away. Just us, two drinks, and me flirting with you.';if(c.id==='datenight')c.d='Table booked, plan made. You just show up looking like that.';if(c.id==='art.2')c.d='The nice ones. You’ve earned them.';if(c.id==='live.2')c.d='Musical or play, your choice.'}}
+ const looks=[['gift','fir','star','l'],['wild','coral','confetti','s'],['yes','plum','none','f'],['ticket','teal','grid','g'],['trophy','butter','dots','p'],['end','navy','star','d'],['map','peach','wave','l']];
+ const made=others().flatMap((x,i)=>{const T=cap(x),k='x-'+x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-');return[['A Date All About '+T,'Your favorite thing, planned by me from start to finish.'],[T+', Zero Interruptions','I handle everything else. You just enjoy it.'],[T+', My Treat','Whatever you need for it, I’m buying.'],['Show Me: '+T,'You teach, I listen, and I ask good questions.']].map(([t,d],n)=>{const q=looks[(i*3+n*2)%7];return{id:k+'-'+n,tags:[],pick:'mine',wink:0,art:q[0],pal:q[1],pat:q[2],font:q[3],t,d,v:{}}})});
+ const own=S.own.map(o=>({id:o.id,tags:[],pick:'mine',wink:0,art:'pencil',pal:o.pal||'mint',pat:'grid',font:'l',t:'Your Own Coupon',d:'Tap Change to write it.',v:{}}));
+ return[...own,...[...made,...got].sort((a,b)=>hash(p.seed+'o'+a.id)-hash(p.seed+'o'+b.id))]}
+const F=c=>fill(c,{...S.edit[c.id],kids:S.prof.kids,babyName:S.prof.kids&&S.prof.kids<4?'Baby #'+(S.prof.kids+1):'the baby'});
+const usedIds=()=>new Set(S.used.map(u=>u.id));
+
+/* Setup screens */
+const hero=(a,b,c)=>`<div class="hero"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 14Q100 46 200 20T400 16" fill="none" stroke="#0b382b" stroke-width="3"/>${[...Array(13)].map((_,i)=>`<ellipse cx="${14+i*31}" cy="${[23,30,35,37,35,31,27,24,22,22,23,24,23][i]}" rx="5" ry="8" fill="${['#ffd274','#ff8f7a','#8fd8cf','#fff4ee'][i%4]}"/>`).join('')}<path d="M0 164h400v30H0z" fill="#8f1230"/><g transform="translate(26 58) scale(.58)">${ART[a](PAL.butter)}</g><g transform="translate(142 46) scale(.62)">${ART[b](['#12513f','#fff','#cf2f3c','#9c1c33','#ffd274'])}</g><g transform="translate(264 58) scale(.58)">${ART[c](PAL.cream)}</g></svg></div>`;
+const val=(id,l,v,x='')=>`<label for="${id}">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
+const chips=(k,list,cur)=>`<div class="chips">${list.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${esc(v)}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+function who(){app.innerHTML=`<div class="page">${hero('mug','gift','roll')}<div><h1>Coupon book for two</h1><p style="margin-top:8px">Start here if you’re the one giving the coupons.</p></div>
+ <div class="two">${val('from','Your name',S.link.from,'autocomplete="given-name" maxlength="40"')}${val('to','Their name',S.link.to,'maxlength="40"')}</div>
+ ${val('phone','Your cell number',S.link.phone,'type="tel" autocomplete="tel" maxlength="24"')}${val('email','Your email',S.link.email,'type="email" autocomplete="email" maxlength="120"')}
+ <p>Redeemed coupons are addressed to you here. Fill in one or both.</p><p class="err" role="alert" hidden></p><button class="go wide" data-do="linkup">Link us together</button></div>`}
+const ready=()=>S.link.from&&(S.link.phone||S.link.email);
+const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify([S.link.from,S.link.to,S.link.phone,S.link.email])))).replace(/=+$/,'');
+const bookLink=()=>location.href.split('#')[0]+'#c='+encodeURIComponent(code());
+function shareBox(){return `<div class="box"><h2>Send ${esc(S.link.to)} this link</h2><p>It opens straight to picking interests, already linked to you. Anyone with the link can see your phone number and email.</p><div class="code">${esc(bookLink())}</div><button class="go" data-do="sharelink">Send link</button><button data-do="copylink">Copy link</button></div>`}
+function linked(){app.innerHTML=`<div class="page">${hero('letter','lock','mugs')}<h1>${esc(S.link.from)} and ${esc(S.link.to)}, linked</h1>${shareBox()}<button class="go wide" data-do="tolikes">Pick interests on this phone</button><button class="line wide" data-do="towho">Change names or contact info</button></div>`}
+const tally=()=>{const n=S.prof.likes.length+others().length;$('#tally').textContent=n?`${n} picked`:'Nothing picked yet';$('[data-do=toabout]').textContent=n?`Next: ${total()} coupons`:'Next'};
+function likes(){const name=esc(S.link.to||'they');app.innerHTML=`<div class="page"><div><h1>${S.role==='getter'?`${name}, what do you love?`:`What does ${name} love?`}</h1><p style="margin-top:8px">${S.role==='getter'?`${esc(S.link.from)} is making you a coupon book. `:''}Each thing you pick adds ${PER} coupons, so pick as many as you like.</p></div>
+ <div class="two"><button class="line" data-do="surprise">Surprise me</button><button class="line" data-do="clear">Clear all</button></div>
+ ${GROUPS.map((g,i)=>`<section><h2>${g}</h2><div class="tiles">${LIKES.filter(l=>l[4]===i).map(([k,l,a,p])=>`<button type="button" data-like="${k}" aria-pressed="${S.prof.likes.includes(k)}" style="${vars(p)}">${art(a,p)}<span>${l}</span><span class="tick">${ic('check')}</span></button>`).join('')}</div></section>`).join('')}
+ <section><h2>Anything we missed?</h2>${val('other','Add your own, separated by commas',S.prof.other,'placeholder="roller skating, crosswords" maxlength="240"')}</section><p class="err" role="alert" hidden></p>
+ <div class="foot"><button class="line" data-do="back">Back</button><span id="tally" role="status"></span><button class="go" data-do="toabout">Next</button></div></div>`;tally()}
+function about(){const p=S.prof;app.innerHTML=`<div class="page"><h1>A few details</h1>
+ ${!p.likes.includes('coffee')?'':val('order','Usual coffee order',p.order,'placeholder="Iced vanilla latte" maxlength="90"')}
+ ${!p.likes.includes('massage')?'':`<fieldset><legend>Where do you get sore?</legend>${chips('sore',['Shoulder','Neck','Lower back','Foot','Leg'].map(x=>[x,x==='Foot'?'Feet':x==='Leg'?'Legs':x==='Shoulder'?'Shoulders':x]),p.sore)}</fieldset>`}
+ ${!p.likes.includes('sleep')?'':`<fieldset><legend>Ideal time to sleep in until</legend>${chips('wake',SLOT.time.opts.map(x=>[x,x]),p.wake)}</fieldset>`}
+ <fieldset><legend>Kids at home</legend>${chips('kids',[['0','None'],['1','1'],['2','2'],['3','3'],['4','4+']],String(p.kids))}</fieldset>
+ <fieldset><legend>Baby on the way?</legend>${chips('preg',[['yes','Yes'],['no','No']],p.preg?'yes':'no')}</fieldset>
+ <fieldset><legend>Tone</legend>${chips('tone',[['sweet','Just sweet'],['wink','Sweet with a wink']],p.tone)}</fieldset>
+ <div class="foot"><button class="line" data-do="tolikes">Back</button><button class="go" data-do="make">Make my coupons</button></div></div>`}
+
+/* The book */
+const nav=()=>`<nav>${[['book','Coupons','cards'],['used','Redeemed','gift'],['taste','Interests','heart'],['link','Linked','link']].map(([k,l,i])=>`<button data-view="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</nav>`;
+function cardHTML(c){const f=F(c),u=usedIds().has(c.id),fav=S.fav.includes(c.id),pk=picked.includes(c.id);
+ return `<article class="card ${u?'used':''}" data-id="${esc(c.id)}" style="${vars(c.pal)};--p:${esc(patt(c.pat,PAL[c.pal][3]))}">${u?'<span class="stamp">Redeemed</span>':''}<div class="top">${art(f.art,c.pal)}</div>
+ <div class="body"><small>This entitles ${esc(S.link.to||'you')} to</small><h2 style="font-family:${FONT[c.font]}">${/\S{17}/.test(f.t)?esc(f.t):nb(esc(f.t))}</h2><p>${esc(f.d)}</p></div>
+ <div class="acts"><button data-act="fav" aria-pressed="${fav}">${ic('heart',fav)}${fav?'Saved':'Save'}</button><button data-act="edit">${ic('edit')}Change</button><button data-act="${u?'again':'pick'}" aria-pressed="${pk}">${ic(u?'gift':'check')}${u?'Reuse':pk?'Picked':'Pick'}</button></div></article>`}
+let shown=[];
+function book(){const all=deck(),u=usedIds();
+ const fl=[['all','All'],['fav','Saved'],...LIKES.filter(l=>S.prof.likes.includes(l[0])).map(l=>[l[0],l[1]]),...(all.some(c=>c.pick==='mine')?[['mine','My own']]:[])];if(!fl.some(f=>f[0]===S.filter))S.filter='all';
+ shown=all.filter(c=>S.filter==='all'?!u.has(c.id):S.filter==='fav'?S.fav.includes(c.id):c.pick===S.filter);picked=picked.filter(id=>all.some(c=>c.id===id)&&!u.has(id));
+ app.innerHTML=`<header><h1>${S.link.to?'For '+esc(S.link.to):'Your coupons'}</h1><span class="count"></span><button class="line x" data-do="shuffle" aria-label="Shuffle in different coupons">${ic('shuffle')}</button><button class="line x" data-do="own" aria-label="Write your own coupon">${ic('plus')}</button></header>
+ <div class="filters">${fl.map(([k,l])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+ ${shown.length?`<div id="deck" tabindex="0" aria-label="Coupons, swipe sideways">${shown.map(cardHTML).join('')}</div><div class="move"><button class="line" data-do="prev" aria-label="Previous coupon">${ic('left')}</button><button class="go" data-do="redeem"></button><button class="line" data-do="next" aria-label="Next coupon">${ic('right')}</button></div>`:`<div class="empty">${art('moon','navy')}<h2>${S.filter==='fav'?'Nothing saved yet':'All used up'}</h2><p>${S.filter==='fav'?'Tap Save on a coupon to keep it here for later.':'Every coupon here has been redeemed.'}</p><button data-filter="all">See all coupons</button></div>`}${nav()}`;
+ const d=$('#deck');if(d){const i=Math.max(0,shown.findIndex(c=>c.id===at));d.style.scrollBehavior='auto';go(i);requestAnimationFrame(()=>d.style.scrollBehavior='');d.addEventListener('scroll',track,{passive:true});track()}else at=''}
+const idx=()=>{const d=$('#deck');if(!d||!d.children.length)return 0;const w=d.children[1]?d.children[1].offsetLeft-d.children[0].offsetLeft:1;return Math.min(shown.length-1,Math.max(0,Math.round(d.scrollLeft/w)))};
+const go=i=>{const d=$('#deck'),k=d&&d.children[i];if(k)d.scrollTo({left:k.offsetLeft-d.children[0].offsetLeft})};
+function track(){const i=idx();at=shown[i]?.id||'';$('.count').textContent=`${i+1} of ${shown.length}`;tray()}
+function tray(){const b=$('.move .go');if(!b)return;const u=usedIds().has(at);b.disabled=!picked.length&&u;b.textContent=picked.length?`Redeem ${picked.length} picked`:u?'Already redeemed':'Redeem this one'}
+function repaint(id){const e=[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id),c=deck().find(x=>x.id===id);if(e&&c)e.outerHTML=cardHTML(c);tray()}
+function used(){const L=[...S.used].sort((a,b)=>b.at-a.at);app.innerHTML=`<div class="page"><h1>Redeemed</h1>${L.length?`<ul class="rows">${L.map(u=>`<li style="${vars(PAL[u.pal]?u.pal:'berry')}">${ART[u.art]?art(u.art,PAL[u.pal]?u.pal:'berry'):''}<div><b>${esc(u.t)}</b>${esc(u.when)}, asked ${new Date(+u.at||0).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${u.note?`<br>“${esc(u.note)}”`:''}</div><button data-undo="${esc(u.key)}">Put back</button></li>`).join('')}</ul>`:`<div class="empty">${art('gift','fir')}<h2>Nothing redeemed yet</h2><p>Coupons show up here once ${esc(S.link.to||'you')} cashes them in.</p></div>`}</div>${nav()}`}
+function link(){app.innerHTML=`<div class="page"><h1>Linked</h1><div class="box"><h2>${esc(S.link.from||'No one yet')}${S.link.to?' and '+esc(S.link.to):''}</h2><p>${ready()?`Redeemed coupons go to ${[S.link.phone,S.link.email].filter(Boolean).map(esc).join(' or ')}.`:'Add a phone number or email so coupons have somewhere to go.'}</p><p>${live?'Shared: names, interests and redeemed coupons show up on both phones.':'This phone only: saved coupons and history stay here. Use the link below to connect the other phone.'}</p><button data-do="towho">Change names or contact info</button></div>${ready()?shareBox():''}<button class="line wide" data-do="reset">Start over on this phone</button></div>${nav()}`}
+function render(){save();({who,linked,likes,about,book:()=>(({book,used,link})[S.view]||book)()})[S.step]()}
+window.addEventListener('resize',()=>{const d=$('#deck');if(d)go(Math.max(0,shown.findIndex(c=>c.id===at)))});
+
+/* Change a coupon */
+let ed=null;
+function openEdit(id){const c=deck().find(x=>x.id===id);if(!c)return;ed={c,o:structuredClone(S.edit[id]||{})};ed.o.v=ed.o.v||{};drawEdit();if(!sheet.open)sheet.showModal()}
+function drawEdit(){const {c,o}=ed,f=fill(c,{...o,kids:S.prof.kids,babyName:S.prof.kids&&S.prof.kids<4?'Baby #'+(S.prof.kids+1):'the baby'});
+ sheet.innerHTML=`<div class="in"><div class="head"><h2>Change this coupon</h2><button class="x" data-do="close" aria-label="Close">${ic('x')}</button></div>
+ ${Object.keys(c.v).map(k=>`<fieldset><legend>${SLOT[k].label}</legend><div class="chips">${SLOT[k].opts.map(x=>`<button type="button" data-slot="${k}" data-v="${esc(x)}" aria-pressed="${f.v[k]===x}">${x}</button>`).join('')}</div></fieldset>`).join('')}
+ <label for="et">Coupon<input id="et" maxlength="60" value="${esc(f.t)}"></label><label for="ed">Small print<textarea id="ed" maxlength="180">${esc(f.d)}</textarea></label>
+ <button class="go wide" data-do="saveedit">Save changes</button>${c.id.startsWith('own-')?'<button class="wide" data-do="delown">Delete this coupon</button>':'<button class="wide" data-do="resetedit">Back to the original</button>'}</div>`}
+
+/* Redeem */
+let rd=null;
+function openRedeem(ids){const D=deck();rd={list:ids.map(i=>D.find(c=>c.id===i)).filter(Boolean).map(c=>({c,f:F(c)})),when:'Tonight',note:'',done:false,rows:[]};if(!rd.list.length)return;drawRedeem();sheet.showModal()}
+const msg=()=>`${S.link.to||'Your favorite person'} is redeeming ${rd.list.length>1?rd.list.length+' coupons':'a coupon'}:\n${rd.list.map(x=>'• '+x.f.t).join('\n')}\nWhen: ${rd.when}${rd.note.trim()?'\n“'+rd.note.trim()+'”':''}`;
+const urls=()=>({sms:`sms:${S.link.phone.replace(/[^\d+]/g,'')}?&body=${encodeURIComponent(msg())}`,mail:`mailto:${encodeURIComponent(S.link.email).replace(/%40/g,'@')}?subject=${encodeURIComponent('Coupon redeemed: '+rd.list[0].f.t+(rd.list.length>1?' and more':''))}&body=${encodeURIComponent(msg())}`});
+function drawRedeem(){const u=urls(),n=esc(S.link.from||'your partner');
+ sheet.innerHTML=`<div class="in"><div class="head"><h2>${rd.done?'Marked as redeemed':'Redeem '+(rd.list.length>1?rd.list.length+' coupons':'this coupon')}</h2><button class="x" data-do="close" aria-label="Close">${ic('x')}</button></div>
+ <fieldset><legend>When?</legend><div class="chips">${['Right now','Tonight','Tomorrow','This weekend','Surprise me'].map(x=>`<button type="button" data-when="${x}" aria-pressed="${rd.when===x}">${x}</button>`).join('')}</div></fieldset>
+ <label for="note">Add a note<input id="note" maxlength="140" value="${esc(rd.note)}" placeholder="Wear the blue shirt"></label>
+ <div class="code" id="msg"></div>
+ ${S.link.phone?`<a class="btn go wide" id="sms" data-send href="${esc(u.sms)}">Text ${n}</a>`:''}${S.link.email?`<a class="btn ${S.link.phone?'':'go '}wide" id="mail" data-send href="${esc(u.mail)}">Email ${n}</a>`:''}
+ <button class="wide" data-do="copymsg">Copy message</button>
+ <p>${ready()?`This opens your own messages with everything filled in. Tap Send there. If it doesn’t open, copy the message and send it to ${[S.link.phone,S.link.email].filter(Boolean).map(esc).join(' or ')}.`:'No phone or email is linked yet, so copy the message, or add contact info under Linked.'}</p></div>`;$('#msg').textContent=msg()}
+function relink(){const u=urls();$('#msg').textContent=msg();if($('#sms'))$('#sms').href=u.sms;if($('#mail'))$('#mail').href=u.mail;
+ if(rd.done){rd.rows.forEach(r=>{r.when=rd.when;r.note=rd.note.trim()});save()}}
+function mark(){if(rd.done)return;rd.done=true;const now=Date.now();rd.rows=rd.list.map(({c,f},i)=>({key:'r'+now+'-'+i,id:c.id,t:f.t,art:f.art,pal:c.pal,when:rd.when,note:rd.note.trim(),at:now}));S.used.push(...rd.rows);picked=[];save();$('.head h2',sheet).textContent='Marked as redeemed'}
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Press and hold the text to copy it')}};
+sheet.addEventListener('close',()=>{if(rd?.done)push(rd.rows);rd=null;ed=null;render()});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+
+/* Shared record, when both people are signed in and invited */
+const quiet=p=>Promise.resolve(p).catch(()=>{live=false});
+const pushLink=()=>{if(db)quiet(db.doc('link/setup').set({link:{...S.link},prof:S.prof.likes.length?{...S.prof}:null,at:Date.now()}))};
+const push=async rows=>{if(db)for(const r of rows)await quiet(db.doc('redeemed/'+r.key).set({...r}))};
+const typing=()=>sheet.open||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');
+async function connect(){try{db=await window.claude?.use?.('db')}catch{}if(!db)return;
+ db.doc('link/setup').onSnapshot(s=>{if(s.metadata?.fromCache)return;live=true;if(s.exists){const d=s.data();if(d?.link?.from){S.link={...S.link,...d.link};if(d.prof?.likes?.length){S.prof={...blank.prof,...d.prof};if(S.step!=='book'&&!typing())S.step='book'}
+   else if(S.step==='who'&&!typing()){S.role='getter';S.step='likes'}save();if(!typing()&&S.view!=='taste')render()}}else if(ready())pushLink()},()=>{live=false});
+ db.collection('redeemed').onSnapshot(s=>{if(s.metadata?.fromCache)return;const rows=s.docs.map(d=>({...d.data(),key:d.id})).filter(r=>r.id&&r.t);
+  if(remoteUsed===null){const have=new Set(rows.map(r=>r.key));remoteUsed=have;push(S.used.filter(u=>!have.has(u.key)&&!(S.gone||[]).includes(u.key)));S.used=[...rows,...S.used.filter(u=>!have.has(u.key))]}
+  else{const have=new Set(rows.map(r=>r.key));S.used=[...rows,...S.used.filter(u=>!have.has(u.key)&&!remoteUsed.has(u.key))];have.forEach(k=>remoteUsed.add(k))}
+  save();if(!typing()&&S.step==='book')render()},()=>{})}
+
+/* Controls */
+const err=t=>{const e=$('.err');e.textContent=t;e.hidden=false;e.scrollIntoView({block:'center'})};
+const act={
+ linkup(){if(!S.link.from.trim()||!S.link.to.trim())return err('Add both names first.');if(!S.link.phone.trim()&&!S.link.email.trim())return err('Add a cell number or an email.');if(S.link.email.trim()&&!/^\S+@\S+\.\S+$/.test(S.link.email.trim()))return err('That email doesn’t look right.');if(S.link.phone.trim()&&S.link.phone.replace(/\D/g,'').length<7)return err('That phone number looks too short.');for(const k in S.link)S.link[k]=S.link[k].trim();S.role='giver';if(S.prof.seed===1)S.prof.seed=1+Math.random()*1e9|0;pushLink();if(S.prof.likes.length){S.step='book';S.view='link'}else S.step='linked';render()},
+ async sharelink(){if(!navigator.share)return act.copylink();try{await navigator.share({text:`${S.link.to}, I made you something. Open this:`,url:bookLink()})}catch(e){if(e.name!=='AbortError')act.copylink()}},copylink(){copy(bookLink(),'Link copied')},surprise(){const L=LIKES.map(l=>l[0]).filter(k=>!S.prof.likes.includes(k));for(let i=0;i<5&&L.length;i++)S.prof.likes.push(L.splice(Math.random()*L.length|0,1)[0]);const y=$('.page').scrollTop;render();$('.page').scrollTop=y},
+ clear(){S.prof.likes=[];S.prof.other='';render()},
+ shuffle(){S.prof.seed=1+Math.random()*1e9|0;at='';picked=[];if(ready())pushLink();render();toast('Shuffled. Saved and changed coupons stay.')},
+ tolikes(){S.step='likes';render()},towho(){S.step='who';render()},back(){S.step=S.role==='getter'?'book':ready()?'linked':'who';if(S.step==='book'&&!S.prof.likes.length){S.step='who'}render()},
+ toabout(){if(!S.prof.likes.length&&!S.prof.other.trim())return err('Pick at least one thing.');S.step='about';render()},
+ make(){if(S.prof.seed===1)S.prof.seed=1+Math.random()*1e9|0;S.step='book';S.view='book';S.filter='all';at='';if(ready())pushLink();render();toast(plural(deck().length,'coupon')+' ready')},
+ prev(){go(Math.max(0,idx()-1))},next(){go(Math.min(shown.length-1,idx()+1))},redeem(){openRedeem(picked.length?[...picked]:[at])},close(){sheet.close()},
+ own(){const id='own-'+Date.now();S.own.unshift({id,pal:['mint','lilac','butter','sky'][S.own.length%4]});S.edit[id]={t:'One ',d:'',v:{}};S.filter='all';at=id;openEdit(id)},
+ delown(){const id=ed.c.id;S.own=S.own.filter(o=>o.id!==id);S.fav=S.fav.filter(x=>x!==id);delete S.edit[id];sheet.close()},
+ resetedit(){delete S.edit[ed.c.id];sheet.close();toast('Original restored')},
+ saveedit(){const base=fill(ed.c,{v:ed.o.v,kids:S.prof.kids,babyName:S.prof.kids&&S.prof.kids<4?'Baby #'+(S.prof.kids+1):'the baby'}),t=$('#et').value.trim(),d=$('#ed').value.trim(),o={v:ed.o.v};if(!t)return $('#et').focus();if(t!==base.t)o.t=t;if(d!==base.d)o.d=d;S.edit[ed.c.id]=o;sheet.close();toast('Coupon updated')},
+ copymsg(){copy(msg(),'Message copied');mark()},
+ reset(){const b=$('[data-do=reset]');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to erase this phone’s book';return}S=structuredClone(blank);picked=[];render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if('send'in d){mark();return}
+ if(d.do)return act[d.do]();
+ if(d.view){if(d.view==='taste'){S.role=S.role==='getter'?'getter':'giver';S.step='likes'}else S.view=d.view;return render()}
+ if(d.filter){S.filter=d.filter;at='';return render()}
+ if(d.like){const L=S.prof.likes,i=L.indexOf(d.like);i<0?L.push(d.like):L.splice(i,1);b.setAttribute('aria-pressed',i<0);tally();return save()}
+ if(d.set){const p=S.prof,k=d.set;p[k]=k==='kids'?+d.v:k==='preg'?d.v==='yes':k==='sore'&&p.sore===d.v?'':d.v;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b&&p[k]!=='');return save()}
+ if(d.slot){ed.o.v[d.slot]=d.v;delete ed.o.t;delete ed.o.d;const y=sheet.scrollTop;drawEdit();sheet.scrollTop=y;return $(`[data-slot="${d.slot}"][aria-pressed=true]`)?.focus()}
+ if(d.when){rd.when=d.when;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);return relink()}
+ if(d.undo){const u=S.used.find(x=>x.key===d.undo);S.used=S.used.filter(x=>x!==u);S.gone=[...(S.gone||[]),d.undo].slice(-200);if(db)quiet(db.doc('redeemed/'+d.undo).delete());toast('Back in the book');return render()}
+ if(d.act){const id=b.closest('.card').dataset.id,t=(L)=>{const i=L.indexOf(id);i<0?L.push(id):L.splice(i,1)};
+  if(d.act==='edit')return openEdit(id);
+  if(d.act==='fav')t(S.fav);if(d.act==='pick')t(picked);if(d.act==='again'){const gone=S.used.filter(u=>u.id===id);S.used=S.used.filter(u=>u.id!==id);S.gone=[...(S.gone||[]),...gone.map(g=>g.key)].slice(-200);if(db)gone.forEach(g=>quiet(db.doc('redeemed/'+g.key).delete()))}
+  save();repaint(id);[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id)?.querySelector(`[data-act=${d.act}]`)?.focus({preventScroll:true})}});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i in S.link)S.link[i]=v;else if(i==='other'||i==='order'){S.prof[i]=v;if(i==='other')tally()}else if(i==='note'){rd.note=v;return relink()}else return;save()});
+document.addEventListener('keydown',e=>{if(!$('#deck')||sheet.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();act.next()}if(e.key==='ArrowLeft'){e.preventDefault();act.prev()}});
+/* A partner link carries names and contact info after the #, which browsers never send to the web host */
+function fromLink(){const m=location.hash.match(/^#c=(.+)/);if(!m)return;try{const a=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!Array.isArray(a)||!a[0]||a.length<4)return;const[from,to,phone,email]=a.map(x=>String(x).slice(0,120));S.link={from,to,phone,email};S.role='getter';if(S.step!=='book'){S.step=S.step==='about'?'about':'likes';S.view='book'}}catch{}}
+addEventListener('hashchange',()=>{fromLink();render()});
+fromLink();render();
+}</script></body></html>
