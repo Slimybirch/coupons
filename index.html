@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Coupon book for two</title>
-<meta name="claude:search" content="A phone-sized love coupon book for couples. One partner enters both names and how to be reached, the other picks favorite things from dozens of illustrated categories, and each pick adds random coupons to a swipeable deck. Coupons can be shuffled, saved, picked, reworded and redeemed with a ready-made text or email. Bright holiday colors, ticket-shaped cards.">
+<meta name="claude:search" content="A love coupon book for couples. One partner enters both names and how to be reached, the other picks favorite things from dozens of illustrated categories, and each pick adds random coupons to a deck you swipe on a phone or browse as a grid on a computer. Coupons can be shuffled, saved, picked, reworded and redeemed with a ready-made text or email. Bright holiday colors, ticket-shaped cards.">
 <meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Coupons"><meta name="theme-color" content="#8f1230"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Fredoka:wght@600&family=Gloock&family=Lilita+One&family=Limelight&family=Pacifico&family=Shrikhand&display=swap">
 <style>
@@ -20,7 +20,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* setup */
 .page{flex:1;overflow-y:auto;padding:22px 20px 32px;display:flex;flex-direction:column;gap:18px}
-.hero{margin:-22px -20px 0;background:var(--fir);height:190px;flex:none;overflow:hidden}.hero svg{width:100%;height:100%}
+.hero{margin:-22px -20px 0;background:var(--fir);height:190px;flex:none;overflow:hidden}.hero svg{width:100%;height:100%;overflow:visible}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 section h2{margin-bottom:10px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tiles button{flex-direction:column;justify-content:flex-start;gap:6px;border-radius:16px;padding:10px 5px;background:var(--g);color:var(--k);position:relative;font:600 14px/1.15 Fredoka,sans-serif;overflow-wrap:break-word}
@@ -55,6 +55,23 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:90%;margin:auto 
 .in{padding:20px 20px 26px;display:grid;gap:16px}.in input,.in textarea{border-color:#e2b9b4}.in .chips button{background:var(--pink)}.in .chips [aria-pressed=true]{background:var(--bg);color:#fff}.in .code{background:var(--pink);font:500 15px/1.45 Figtree,sans-serif;white-space:pre-wrap;max-height:none}
 .head{display:flex;gap:10px;align-items:center}.head h2{flex:1}.x{width:46px;padding:0}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;width:max-content;max-width:88%;text-align:center;z-index:9}
+/* tablets and desktops */
+@media(min-width:760px){
+#app{max-width:none;--w:640px;--pad:max(32px,calc((100vw - var(--w))/2))}#app:has(.tiles,.rows){--w:1080px}#app:has(#deck){--w:1360px}
+.page{padding:32px var(--pad) 40px;gap:24px;overflow-x:hidden}h1{font-size:42px}h2{font-size:26px}
+.hero{margin:-32px calc(var(--pad)*-1) 0;height:clamp(200px,28vh,300px)}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px}.tiles button{font-size:16px;padding:16px 8px;border-radius:20px}.tiles button>svg{width:84px;height:84px}
+.foot{bottom:-40px;margin:0 calc(var(--pad)*-1) -40px;padding:14px var(--pad) 20px;justify-content:center}.foot .go{flex:0 1 340px}#tally{flex-basis:auto;min-width:80px;text-align:center}
+nav{order:-1;display:flex;justify-content:center;gap:8px;padding:8px 24px}nav button{flex-direction:row;gap:9px;font-size:16px;padding:10px 22px}nav [aria-current=page]{background:#ffffff1a}
+header{padding:18px var(--pad) 8px;gap:14px}header h1{font-size:34px}.count{font-size:17px}
+.filters{flex-wrap:wrap;padding:4px var(--pad) 10px;max-height:122px;overflow:auto}
+#deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));grid-auto-rows:minmax(430px,auto);gap:22px;overflow:hidden auto;scroll-snap-type:none;scroll-behavior:auto;padding:8px var(--pad) 24px;scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}#deck::-webkit-scrollbar{display:initial}
+.card .top{flex:1 1 180px;min-height:180px}.card h2{font-size:28px}.card .body{min-height:176px}.card:has([data-act=pick][aria-pressed=true]){box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--gold)}
+.move{justify-content:center;padding:12px var(--pad) 16px;background:var(--deep)}.move .line{display:none}.move .go{flex:0 1 420px}.move .go:disabled{background:none;color:var(--soft);opacity:1}
+.rows{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}.box{padding:24px}
+#toast{top:auto;bottom:88px}dialog{margin:auto;border-radius:24px;max-height:92%}dialog:has(.prev){max-width:920px}.in{padding:28px 32px 32px}
+}
+@media(hover:hover){button:hover:not(:disabled),.btn:hover{filter:brightness(1.07)}}
 /* printed QR card */
 .qr{width:min(230px,70%);margin:auto;border-radius:12px;background:#fff;image-rendering:pixelated}
 #print{display:none}
@@ -64,6 +81,8 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:90%;margin:auto 
 #print .pg{display:block;width:8in;height:10.46in;break-after:page}#print .pg:last-child{break-after:auto}}
 .prev{display:grid;grid-template-columns:1fr 1fr;gap:10px}.prev svg{width:100%;background:#fff;border:1px solid #e2b9b4;border-radius:8px}.prev .f{grid-column:1/-1;width:66%;margin:auto}
 .prev small{grid-column:1/-1;text-align:center;font-weight:700;margin-bottom:-4px}.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+/* desktop card preview */
+@media screen and (min-width:760px){.prev{grid-template-columns:repeat(3,1fr);gap:18px}.prev .f{grid-column:auto;width:100%;margin:0}.prev small{display:none}.prev svg:nth-of-type(1){order:-1}}
 </style></head><body>
 <main id="app"></main><section id="print" aria-hidden="true"></section><dialog id="sheet" aria-label="Coupon options"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -2683,7 +2702,7 @@ const F=c=>fill(c,{...S.edit[c.id],kids:S.prof.kids,babyName:S.prof.kids&&S.prof
 const usedIds=()=>new Set(S.used.map(u=>u.id));
 
 /* Setup screens */
-const hero=(a,b,c)=>`<div class="hero"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 14Q100 46 200 20T400 16" fill="none" stroke="#0b382b" stroke-width="3"/>${[...Array(13)].map((_,i)=>`<ellipse cx="${14+i*31}" cy="${[23,30,35,37,35,31,27,24,22,22,23,24,23][i]}" rx="5" ry="8" fill="${['#ffd274','#ff8f7a','#8fd8cf','#fff4ee'][i%4]}"/>`).join('')}<path d="M0 164h400v30H0z" fill="#8f1230"/><g transform="translate(26 58) scale(.58)">${ART[a](PAL.butter)}</g><g transform="translate(142 46) scale(.62)">${ART[b](['#12513f','#fff','#cf2f3c','#9c1c33','#ffd274'])}</g><g transform="translate(264 58) scale(.58)">${ART[c](PAL.cream)}</g></svg></div>`;
+const hero=(a,b,c)=>`<div class="hero"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${[-3,-2,-1,0,1,2,3].map(k=>`<g transform="translate(${k*400} 0)"><path d="M0 14Q100 46 200 20T400 16" fill="none" stroke="#0b382b" stroke-width="3"/>${[...Array(13)].map((_,i)=>`<ellipse cx="${14+i*31}" cy="${[23,30,35,37,35,31,27,24,22,22,23,24,23][i]}" rx="5" ry="8" fill="${['#ffd274','#ff8f7a','#8fd8cf','#fff4ee'][i%4]}"/>`).join('')}</g>`).join('')}<path d="M-1400 164h3200v60H-1400z" fill="#8f1230"/><g transform="translate(26 58) scale(.58)">${ART[a](PAL.butter)}</g><g transform="translate(142 46) scale(.62)">${ART[b](['#12513f','#fff','#cf2f3c','#9c1c33','#ffd274'])}</g><g transform="translate(264 58) scale(.58)">${ART[c](PAL.cream)}</g></svg></div>`;
 const val=(id,l,v,x='')=>`<label for="${id}">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
 const chips=(k,list,cur)=>`<div class="chips">${list.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${esc(v)}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
 function who(){app.innerHTML=`<div class="page">${hero('mug','gift','roll')}<div><h1>Coupon book for two</h1><p style="margin-top:8px">Start here if you’re the one giving the coupons.</p></div>
@@ -2797,24 +2816,26 @@ function about(){const p=S.prof;app.innerHTML=`<div class="page"><h1>A few detai
  <fieldset><legend>Tone</legend>${chips('tone',[['sweet','Just sweet'],['wink','Sweet with a wink']],p.tone)}</fieldset>
  <div class="foot"><button class="line" data-do="tolikes">Back</button><button class="go" data-do="make">Make my coupons</button></div></div>`}
 
-/* The book */
+/* The book: a swiper on phones, a grid of cards on wide screens */
+const wideQ=matchMedia('(min-width:760px)'),wide=()=>wideQ.matches;let deckTop=0,deckFor='';
+wideQ.addEventListener('change',()=>{if(!sheet.open&&!typing())render()});
 const nav=()=>`<nav>${[['book','Coupons','cards'],['used','Redeemed','gift'],['taste','Interests','heart'],['link','Linked','link']].map(([k,l,i])=>`<button data-view="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</nav>`;
 function cardHTML(c){const f=F(c),u=usedIds().has(c.id),fav=S.fav.includes(c.id),pk=picked.includes(c.id);
  return `<article class="card ${u?'used':''}" data-id="${esc(c.id)}" style="${vars(c.pal)};--p:${esc(patt(c.pat,PAL[c.pal][3]))}">${u?'<span class="stamp">Redeemed</span>':''}<div class="top">${art(f.art,c.pal)}</div>
  <div class="body"><small>This entitles ${esc(S.link.to||'you')} to</small><h2 style="font-family:${FONT[c.font]}">${/\S{17}/.test(f.t)?esc(f.t):nb(esc(f.t))}</h2><p>${esc(f.d)}</p></div>
  <div class="acts"><button data-act="fav" aria-pressed="${fav}">${ic('heart',fav)}${fav?'Saved':'Save'}</button><button data-act="edit">${ic('edit')}Change</button><button data-act="${u?'again':'pick'}" aria-pressed="${pk}">${ic(u?'gift':'check')}${u?'Reuse':pk?'Picked':'Pick'}</button></div></article>`}
 let shown=[];
-function book(){const all=deck(),u=usedIds();
+function book(){const all=deck(),u=usedIds();if($('#deck')&&deckFor===S.filter)deckTop=$('#deck').scrollTop;else deckTop=0;
  const fl=[['all','All'],['fav','Saved'],...LIKES.filter(l=>S.prof.likes.includes(l[0])).map(l=>[l[0],l[1]]),...(all.some(c=>c.pick==='mine')?[['mine','My own']]:[])];if(!fl.some(f=>f[0]===S.filter))S.filter='all';
  shown=all.filter(c=>S.filter==='all'?!u.has(c.id):S.filter==='fav'?S.fav.includes(c.id):c.pick===S.filter);picked=picked.filter(id=>all.some(c=>c.id===id)&&!u.has(id));
  app.innerHTML=`<header><h1>${S.link.to?'For '+esc(S.link.to):'Your coupons'}</h1><span class="count"></span><button class="line x" data-do="shuffle" aria-label="Shuffle in different coupons">${ic('shuffle')}</button><button class="line x" data-do="own" aria-label="Write your own coupon">${ic('plus')}</button></header>
  <div class="filters">${fl.map(([k,l])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
- ${shown.length?`<div id="deck" tabindex="0" aria-label="Coupons, swipe sideways">${shown.map(cardHTML).join('')}</div><div class="move"><button class="line" data-do="prev" aria-label="Previous coupon">${ic('left')}</button><button class="go" data-do="redeem"></button><button class="line" data-do="next" aria-label="Next coupon">${ic('right')}</button></div>`:`<div class="empty">${art('moon','navy')}<h2>${S.filter==='fav'?'Nothing saved yet':'All used up'}</h2><p>${S.filter==='fav'?'Tap Save on a coupon to keep it here for later.':'Every coupon here has been redeemed.'}</p><button data-filter="all">See all coupons</button></div>`}${nav()}`;
- const d=$('#deck');if(d){const i=Math.max(0,shown.findIndex(c=>c.id===at));d.style.scrollBehavior='auto';go(i);requestAnimationFrame(()=>d.style.scrollBehavior='');d.addEventListener('scroll',track,{passive:true});track()}else at=''}
+ ${shown.length?`<div id="deck" tabindex="0" aria-label="Coupons">${shown.map(cardHTML).join('')}</div><div class="move"><button class="line" data-do="prev" aria-label="Previous coupon">${ic('left')}</button><button class="go" data-do="redeem"></button><button class="line" data-do="next" aria-label="Next coupon">${ic('right')}</button></div>`:`<div class="empty">${art('moon','navy')}<h2>${S.filter==='fav'?'Nothing saved yet':'All used up'}</h2><p>${S.filter==='fav'?'Tap Save on a coupon to keep it here for later.':'Every coupon here has been redeemed.'}</p><button data-filter="all">See all coupons</button></div>`}${nav()}`;
+ deckFor=S.filter;const d=$('#deck');if(d&&wide()){d.scrollTop=deckTop;$('.count').textContent=plural(shown.length,'coupon');tray()}else if(d){const i=Math.max(0,shown.findIndex(c=>c.id===at));d.style.scrollBehavior='auto';go(i);requestAnimationFrame(()=>d.style.scrollBehavior='');d.addEventListener('scroll',track,{passive:true});track()}else at=''}
 const idx=()=>{const d=$('#deck');if(!d||!d.children.length)return 0;const w=d.children[1]?d.children[1].offsetLeft-d.children[0].offsetLeft:1;return Math.min(shown.length-1,Math.max(0,Math.round(d.scrollLeft/w)))};
-const go=i=>{const d=$('#deck'),k=d&&d.children[i];if(k)d.scrollTo({left:k.offsetLeft-d.children[0].offsetLeft})};
+const go=i=>{const d=$('#deck'),k=d&&d.children[i];if(k&&!wide())d.scrollTo({left:k.offsetLeft-d.children[0].offsetLeft})};
 function track(){const i=idx();at=shown[i]?.id||'';$('.count').textContent=`${i+1} of ${shown.length}`;tray()}
-function tray(){const b=$('.move .go');if(!b)return;const u=usedIds().has(at);b.disabled=!picked.length&&u;b.textContent=picked.length?`Redeem ${picked.length} picked`:u?'Already redeemed':'Redeem this one'}
+function tray(){const b=$('.move .go');if(!b)return;if(wide()){b.disabled=!picked.length;b.textContent=picked.length?`Redeem ${picked.length} picked`:'Pick one or more coupons to redeem';return}const u=usedIds().has(at);b.disabled=!picked.length&&u;b.textContent=picked.length?`Redeem ${picked.length} picked`:u?'Already redeemed':'Redeem this one'}
 function repaint(id){const e=[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id),c=deck().find(x=>x.id===id);if(e&&c)e.outerHTML=cardHTML(c);tray()}
 function used(){const L=[...S.used].sort((a,b)=>b.at-a.at);app.innerHTML=`<div class="page"><h1>Redeemed</h1>${L.length?`<ul class="rows">${L.map(u=>`<li style="${vars(PAL[u.pal]?u.pal:'berry')}">${ART[u.art]?art(u.art,PAL[u.pal]?u.pal:'berry'):''}<div><b>${esc(u.t)}</b>${esc(u.when)}, asked ${new Date(+u.at||0).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${u.note?`<br>“${esc(u.note)}”`:''}</div><button data-undo="${esc(u.key)}">Put back</button></li>`).join('')}</ul>`:`<div class="empty">${art('gift','fir')}<h2>Nothing redeemed yet</h2><p>Coupons show up here once ${esc(S.link.to||'you')} cashes them in.</p></div>`}</div>${nav()}`}
 function link(){app.innerHTML=`<div class="page"><h1>Linked</h1><div class="box"><h2>${esc(S.link.from||'No one yet')}${S.link.to?' and '+esc(S.link.to):''}</h2><p>${ready()?`Redeemed coupons go to ${[S.link.phone,S.link.email].filter(Boolean).map(esc).join(' or ')}.`:'Add a phone number or email so coupons have somewhere to go.'}</p><p>${live?'Shared: names, interests and redeemed coupons show up on both phones.':'This phone only: saved coupons and history stay here. Use the link below to connect the other phone.'}</p><button data-do="towho">Change names or contact info</button></div>${ready()?shareBox():''}<button class="line wide" data-do="reset">Start over on this phone</button></div>${nav()}`}
@@ -2908,12 +2929,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(d.slot){ed.o.v[d.slot]=d.v;delete ed.o.t;delete ed.o.d;const y=sheet.scrollTop;drawEdit();sheet.scrollTop=y;return $(`[data-slot="${d.slot}"][aria-pressed=true]`)?.focus()}
  if(d.when){rd.when=d.when;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);return relink()}
  if(d.undo){const u=S.used.find(x=>x.key===d.undo);S.used=S.used.filter(x=>x!==u);S.gone=[...(S.gone||[]),d.undo].slice(-200);if(db)quiet(db.doc('redeemed/'+d.undo).delete());toast('Back in the book');return render()}
- if(d.act){const id=b.closest('.card').dataset.id,t=(L)=>{const i=L.indexOf(id);i<0?L.push(id):L.splice(i,1)};
+ if(d.act){const id=at=b.closest('.card').dataset.id,t=(L)=>{const i=L.indexOf(id);i<0?L.push(id):L.splice(i,1)};
   if(d.act==='edit')return openEdit(id);
   if(d.act==='fav')t(S.fav);if(d.act==='pick')t(picked);if(d.act==='again'){const gone=S.used.filter(u=>u.id===id);S.used=S.used.filter(u=>u.id!==id);S.gone=[...(S.gone||[]),...gone.map(g=>g.key)].slice(-200);if(db)gone.forEach(g=>quiet(db.doc('redeemed/'+g.key).delete()))}
   save();repaint(id);[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id)?.querySelector(`[data-act=${d.act}]`)?.focus({preventScroll:true})}});
 document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i in S.link)S.link[i]=v;else if(i==='other'||i==='order'){S.prof[i]=v;if(i==='other')tally()}else if(i==='kf'||i==='ki'){kard[i==='kf'?'front':'inside']=v;return act.paintcard()}else if(i==='note'){rd.note=v;return relink()}else return;save()});
-document.addEventListener('keydown',e=>{if(!$('#deck')||sheet.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();act.next()}if(e.key==='ArrowLeft'){e.preventDefault();act.prev()}});
+document.addEventListener('keydown',e=>{if(!$('#deck')||wide()||sheet.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();act.next()}if(e.key==='ArrowLeft'){e.preventDefault();act.prev()}});
 /* A partner link carries names and contact info after the #, which browsers never send to the web host */
 function fromLink(){const m=location.hash.match(/^#c=(.+)/);if(!m)return;try{const a=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!Array.isArray(a)||!a[0]||a.length<4)return;const[from,to,phone,email]=a.map(x=>String(x).slice(0,120));S.link={from,to,phone,email};S.role='getter';if(S.step!=='book'){S.step=S.step==='about'?'about':'likes';S.view='book'}}catch{}}
 addEventListener('hashchange',()=>{fromLink();render()});
