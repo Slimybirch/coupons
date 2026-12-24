@@ -58,12 +58,12 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:90%;margin:auto 
 /* printed QR card */
 .qr{width:min(230px,70%);margin:auto;border-radius:12px;background:#fff;image-rendering:pixelated}
 #print{display:none}
-@page{size:letter portrait;margin:.5in}
+@page{size:letter portrait;margin:.25in}
 @media print{html,body{height:auto;background:#fff;overflow:visible}#app,#sheet,#toast{display:none!important}
 #print{display:block;color:#3d0b18;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10pt}
-#print .c6{width:5in;height:7in;margin:0 auto;outline:1px dashed #bbb}#print .c6 svg{width:100%;height:100%}
-#print .small{margin:.2in auto 0;text-align:center}#print .small img{width:1.75in;height:1.75in;display:block;margin:0 auto .05in;image-rendering:pixelated;outline:1px dashed #bbb}}
-.prev{width:min(100%,340px);margin:auto;border:1px solid #e2b9b4;border-radius:10px;overflow:hidden}
+#print .pg{display:block;width:8in;height:10.46in;break-after:page}#print .pg:last-child{break-after:auto}}
+.prev{display:grid;grid-template-columns:1fr 1fr;gap:10px}.prev svg{width:100%;background:#fff;border:1px solid #e2b9b4;border-radius:8px}.prev .f{grid-column:1/-1;width:66%;margin:auto}
+.prev small{grid-column:1/-1;text-align:center;font-weight:700;margin-bottom:-4px}.steps{margin:0;padding-left:22px;display:grid;gap:6px}
 </style></head><body>
 <main id="app"></main><section id="print" aria-hidden="true"></section><dialog id="sheet" aria-label="Coupon options"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -2692,7 +2692,8 @@ function who(){app.innerHTML=`<div class="page">${hero('mug','gift','roll')}<div
  <p>Redeemed coupons are addressed to you here. Fill in one or both.</p><p class="err" role="alert" hidden></p><button class="go wide" data-do="linkup">Link us together</button></div>`}
 const ready=()=>S.link.from&&(S.link.phone||S.link.email);
 const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify([S.link.from,S.link.to,S.link.phone,S.link.email])))).replace(/=+$/,'');
-const {coloring}=(()=>{
+let kard=null;
+const {newCard,words,panels,sheets,SCENES}=(()=>{
 /* Coloring-page cards: line art only. o = open line, everything else is a white shape with a black outline */
 const o=(d,w)=>`<path d="${d}" fill="none"${w?` stroke-width="${w}"`:""}/>`,s=d=>`<path d="${d}"/>`,c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,e=(x,y,a,b,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"${t?` transform="rotate(${t} ${x} ${y})"`:''}/>`,b=(x,y,w,h,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,
  dot=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`,at=(x,y,k,t,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" stroke-width="${((k<.5?2:2.7)/k).toFixed(2)}">${t}</g>`,flip=t=>`<g transform="scale(-1 1)">${t}</g>`,
@@ -2738,23 +2739,48 @@ const BORDERS=[
  ()=>`<rect x="8" y="8" width="484" height="684" rx="14"/><rect x="20" y="20" width="460" height="660" rx="8"/>`,
  ()=>`<rect x="6" y="6" width="488" height="688" rx="10"/>`+[...Array(14)].map((_,i)=>star(28+i*34.2,18,9)+star(28+i*34.2,682,9)).join('')+[...Array(19)].map((_,i)=>star(17,50+i*33.4,9)+star(483,50+i*33.4,9)).join('')+`<rect x="29" y="30" width="442" height="640" rx="6"/>`
 ];
-const GREET=['Merry Christmas','Happy Holidays','With all my love','Merry & Bright','Under the mistletoe'];
+
+/* Front line | inside message, matched to each picture */
+const WORDS={
+ Santa:'Dear Santa,|Never mind. I already got everything on my list.;You made the nice list|I checked it twice. Then I went back just to look at your name again.;Ho, ho, hold on|Before you open anything else, this one is from me.;Santa called|Even he couldn’t top what I already have. You.',
+ 'Christmas tree':'You light me up|Like a tree where every strand works on the first try.;The best thing by our tree|Is standing right in front of it, reading this card.;I’d pick you|Off the whole lot. Every year. No matter how crowded the parking is.;Tree-mendously yours|I’m pining for you. I’m also not sorry about that joke.',
+ Mistletoe:'Meet me under here|Bring your lips. I’ll handle the rest.;No mistletoe needed|I’d kiss you under a ceiling fan.;You’ve been caught|Rules are rules. One kiss, due immediately.;Look up|Now look at me. That’s my favorite view of the season.',
+ Snowman:'Snow one like you|I’ve checked. You’re the only one for me.;You melt me|Every single time. Merry Christmas to my favorite warm person.;It’s cold out there|But there’s a blanket, a hot drink and me in here. Stay as long as you like.;Snow in love|Head over boots, carrot nose and all.',
+ Reindeer:'Oh, deer|I love you more than I know how to say. So I made you something instead.;To my dearest deer|There’s nobody I’d rather run through this wild life with.;I only have eyes for you|Big, shiny, slightly tired holiday eyes.;You make my nose glow|And my cheeks, and pretty much everything else.',
+ 'Gingerbread house':'Home sweet home|Is wherever you are. Crumbs, mess and all.;Life with you is sweet|A little crooked, a little messy, and held together with love and icing.;You make this house a home|Everything good inside these walls starts with you.;Sweetest place on earth|Right next to you, stealing bites.',
+ 'Stockings by the fire':'Hung with care|Filled with love. And probably some chocolate.;Come sit by the fire|Nothing on the to-do list is as good as this.;This one didn’t fit|Your present was too big for a stocking, so it got its own card.;Warm wishes|From the person who steals your blankets and loves you most.',
+ Wreath:'Another time around|One more year with you, and I’d go around again tomorrow.;Joy on our door|And even more of it inside, thanks to you.;Ring the bell|Somebody wonderful is home for the holidays. It’s you.;No beginning, no end|Just like this wreath, and how much I love you.',
+ 'Gingerbread sweethearts':'We go together|Like ginger and bread. You’re the spice, obviously.;You’re one sweet cookie|A little spicy, too. And I’m not sharing.;Run as fast as you can|I’d still catch you. Every single time.;Two of a kind|Baked at the same temperature, slightly nutty, better as a pair.',
+ Sleigh:'You sleigh me|You carry so much all year. Let me do some of the pulling.;Special delivery|One card, one surprise, and all of my love.;Save me a seat|Wherever you’re headed next year, I want to be right beside you.;All packed up|With love, good wishes and one little surprise just for you.'
+};
 let last='';
-const any=L=>L[Math.random()*L.length|0];
-function coloring(to,from,qr,force){
- const name=force?.scene||any(Object.keys(SCENES).filter(k=>k!==last));last=name;
- const bits=Object.keys(BITS).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),bd=BORDERS[force?.border??Math.random()*BORDERS.length|0],g=name==='Mistletoe'?'Under the mistletoe':any(GREET.slice(0,4));
- const big=(t,y,size,w)=>`<text x="250" y="${y}" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="${size}" ${t.length*size*.62>w?`textLength="${w}" lengthAdjust="spacingAndGlyphs"`:''} stroke-width="2.2" paint-order="stroke">${esc(t)}</text>`;
- return `<svg viewBox="0 0 500 700" role="img" aria-label="Coloring card: ${esc(name)}"><rect width="500" height="700" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${bd()}${big(g,66,38,400)}${big(to,110,44,380)}
- <svg x="38" y="122" width="424" height="299" viewBox="0 0 440 310">${SCENES[name]()}</svg>
- ${at(88,482,.86,BITS[bits[0]])}${at(88,586,.86,BITS[bits[1]])}${at(412,482,.86,BITS[bits[2]])}${at(412,586,.86,BITS[bits[3]])}<rect x="147" y="432" width="206" height="206" rx="10"/></g>
- <image href="${qr}" x="152" y="437" width="196" height="196" style="image-rendering:pixelated"/>
- <text x="250" y="655" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="12.5">Color the picture, then scan the square. Love, ${esc(from)}</text></svg>`}
-return{coloring,SCENES}})();
+const any=L=>L[Math.random()*L.length|0],ctx=document.createElement('canvas').getContext('2d');
+const words=k=>any(WORDS[k].split(';').filter((x,i,a)=>a.length<2||x.split('|')[0]!==words.last)).split('|');
+function newCard(){const scene=any(Object.keys(SCENES).filter(k=>k!==last));last=scene;const[front,inside]=words(scene);words.last=front;
+ return{scene,front,inside,border:Math.random()*BORDERS.length|0,bits:Object.keys(BITS).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}}
+/* largest size that fits the box, wrapped to lines */
+function fit(t,font,w,h,max,min=14){for(let z=max;;z-=1){ctx.font=`400 ${z}px ${font}`;const L=[];let l='';for(const x of t.trim().split(/\s+/)){const n=l?l+' '+x:x;if(l&&ctx.measureText(n).width>w){L.push(l);l=x}else l=n}L.push(l);if(z<=min||(L.length*z*1.16<=h&&L.every(x=>ctx.measureText(x).width<=w)))return{z,L}}}
+const block=(t,font,cy,w,h,max,extra='')=>{let{z,L}=fit(t,font,w,h,max);for(let q=w-10;L.length>1&&q>w*.5;q-=10){const n=fit(t,font,q,h,z,z);if(n.L.length>L.length||n.L.some(x=>ctx.measureText(x).width>q))break;L=n.L}const y=cy-L.length*z*1.16/2+z*.86;return L.map((x,i)=>`<text x="250" y="${(y+i*z*1.16).toFixed(1)}" text-anchor="middle" font-family="${font}" font-size="${z}" ${extra}>${esc(x)}</text>`).join('')};
+const SH='Shrikhand, Georgia, serif',LINE='fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"',INK='fill="#000" stroke="none"';
+const pic=(x,y,k,n)=>at(x,y,k,BITS[n]);
+/* four panels, each 500 x 700 */
+function panels(C,to,from,qr){const wrap=t=>`<g fill="#fff" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${t}</g>`,B=C.bits,small=(t,y,z=17)=>`<text x="250" y="${y}" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="${z}" ${INK}>${esc(t)}</text>`;
+ return{
+ front:wrap(BORDERS[C.border]()+block(C.front,SH,104,410,124,58,LINE)+`<svg x="34" y="178" width="432" height="348" viewBox="0 0 440 310">${SCENES[C.scene]()}</svg>`+pic(88,598,.9,B[0])+pic(196,598,.9,B[1])+pic(304,598,.9,B[2])+pic(412,598,.9,B[3])),
+ left:wrap(block('Dear '+to+',',SH,92,420,70,46,LINE)+[0,1,2,3,4,5,6,7].map(i=>`<path d="M52 ${178+i*44}H448" stroke-width="1.6"/>`).join('')+pic(110,600,1.15,B[4])+pic(250,606,1.15,B[5])+pic(390,600,1.15,B[6])),
+ right:wrap(block(C.inside,SH,156,420,230,44,INK)+`<rect x="116" y="290" width="268" height="268" rx="14"/><image href="${qr}" x="122" y="296" width="256" height="256" style="image-rendering:pixelated"/>`+pic(58,424,.82,B[7])+pic(442,424,.82,B[8])+small('Scan this for your present',592)+block('Love, '+from,SH,642,420,56,38,LINE)),
+ back:wrap(at(250,330,1.25,BITS[B[9]])+small('Colored by',440,16)+'<path d="M150 484H350" stroke-width="1.6"/>'+small('Made for '+to+' with love',640,14))}}
+const place=(p,x,y,w,h)=>`<svg x="${x+14}" y="${y+14}" width="${w-28}" height="${h-28}" viewBox="0 0 500 700">${p}</svg>`,tick=d=>`<path d="${d}" stroke="#999" stroke-width="1" fill="none"/>`;
+/* letter pages inside quarter-inch margins, 100 units to the inch. Turned art keeps every page portrait, so two-sided printing flips on the long edge, the usual default */
+function sheets(p,fold,turn){const page=t=>`<svg class="pg" viewBox="0 0 800 1046">${t}</svg>`,open=(a,b)=>place(a,0,0,523,800)+place(b,523,0,523,800)+tick('M523 0v14M523 786v14');
+ if(fold==='twice')return page(place(p.back,0,523,400,523)+place(p.front,400,523,400,523)+`<g transform="rotate(180 400 261.5)">${place(p.left,0,0,400,523)+place(p.right,400,0,400,523)}</g>`+tick('M0 523h14M786 523h14M400 0v14M400 1032v14M400 516v14'));
+ const cw='translate(800 0) rotate(90)',ccw='translate(0 1046) rotate(-90)';
+ return page(`<g transform="${cw}">${open(p.back,p.front)}</g>`)+page(`<g transform="${turn?cw:ccw}">${open(p.left,p.right)}</g>`)}
+return{newCard,words,panels,sheets,SCENES}})();
 function qrCanvas(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount(),z=Math.ceil(1000/(n+8)),c=document.createElement('canvas');c.width=c.height=(n+8)*z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+4)*z,(i+4)*z,z,z);return c}
 const qrURL=t=>qrCanvas(t).toDataURL('image/png');
 const bookLink=()=>location.href.split('#')[0]+'#c='+encodeURIComponent(code());
-function shareBox(){return `<div class="box"><h2>Send ${esc(S.link.to)} this link</h2><p>It opens straight to picking interests, already linked to you. Anyone with the link can see your phone number and email.</p><div class="code">${esc(bookLink())}</div><button class="go" data-do="sharelink">Send link</button><button data-do="copylink">Copy link</button><button data-do="qr">Print a coloring card</button></div>`}
+function shareBox(){return `<div class="box"><h2>Send ${esc(S.link.to)} this link</h2><p>It opens straight to picking interests, already linked to you. Anyone with the link can see your phone number and email.</p><div class="code">${esc(bookLink())}</div><button class="go" data-do="sharelink">Send link</button><button data-do="copylink">Copy link</button><button data-do="qr">Print a card to color</button></div>`}
 function linked(){app.innerHTML=`<div class="page">${hero('letter','lock','mugs')}<h1>${esc(S.link.from)} and ${esc(S.link.to)}, linked</h1>${shareBox()}<button class="go wide" data-do="tolikes">Pick interests on this phone</button><button class="line wide" data-do="towho">Change names or contact info</button></div>`}
 const tally=()=>{const n=S.prof.likes.length+others().length;$('#tally').textContent=n?`${n} picked`:'Nothing picked yet';$('[data-do=toabout]').textContent=n?`Next: ${total()} coupons`:'Next'};
 function likes(){const name=esc(S.link.to||'they');app.innerHTML=`<div class="page"><div><h1>${S.role==='getter'?`${name}, what do you love?`:`What does ${name} love?`}</h1><p style="margin-top:8px">${S.role==='getter'?`${esc(S.link.from)} is making you a coupon book. `:''}Each thing you pick adds ${PER} coupons, so pick as many as you like.</p></div>
@@ -2842,11 +2868,20 @@ const err=t=>{const e=$('.err');e.textContent=t;e.hidden=false;e.scrollIntoView(
 const act={
  linkup(){if(!S.link.from.trim()||!S.link.to.trim())return err('Add both names first.');if(!S.link.phone.trim()&&!S.link.email.trim())return err('Add a cell number or an email.');if(S.link.email.trim()&&!/^\S+@\S+\.\S+$/.test(S.link.email.trim()))return err('That email doesn’t look right.');if(S.link.phone.trim()&&S.link.phone.replace(/\D/g,'').length<7)return err('That phone number looks too short.');for(const k in S.link)S.link[k]=S.link[k].trim();S.role='giver';if(S.prof.seed===1)S.prof.seed=1+Math.random()*1e9|0;pushLink();if(S.prof.likes.length){S.step='book';S.view='link'}else S.step='linked';render()},
  async sharelink(){if(!navigator.share)return act.copylink();try{await navigator.share({text:`${S.link.to}, I made you something. Open this:`,url:bookLink()})}catch(e){if(e.name!=='AbortError')act.copylink()}},copylink(){copy(bookLink(),'Link copied')},
- qr(){const u=qrURL(bookLink()),to=esc(S.link.to);
-  const card=coloring(S.link.to,S.link.from,u);
-  $('#print').innerHTML=`<div class="c6">${card}</div><div class="small"><img src="${u}" alt="">Or cut out this one for a card you already have.</div>`;
-  sheet.innerHTML=`<div class="in"><div class="head"><h2>Coloring card for ${to}</h2><button class="x" data-do="close" aria-label="Close">${ic('x')}</button></div><div class="prev">${card}</div><button class="wide" data-do="qr">${ic('shuffle')}Different picture</button><button class="go wide" data-do="printqr">Print this card</button><button class="wide" data-do="saveqr">Save just the QR code</button><p>Prints a 5 × 7 inch black and white card to color, plus a small QR code to cut out. Leave the square QR code uncolored so it still scans.</p><p>The code opens the coupon book, already linked to you. It contains your phone number and email, so keep it between the two of you. If you change either one, print a new card.</p></div>`;sheet.scrollTop=0;
-  if(!sheet.open)sheet.showModal()},
+ async qr(){await Promise.race([Promise.all([document.fonts.load('40px Shrikhand'),document.fonts.load('700 16px Figtree')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+  kard={...newCard(),fold:kard?.fold||'once',turn:false};act.drawcard();sheet.scrollTop=0;if(!sheet.open)sheet.showModal()},
+ newwords(){const[f,i]=words(kard.scene);words.last=f;kard.front=f;kard.inside=i;const y=sheet.scrollTop;act.drawcard();sheet.scrollTop=y},
+ foldonce(){kard.fold='once';act.redo()},foldtwice(){kard.fold='twice';act.redo()},turncard(){kard.turn=!kard.turn;act.redo();toast(kard.turn?'Inside turned around':'Inside turned back')},
+ redo(){const y=sheet.scrollTop;act.drawcard();sheet.scrollTop=y},
+ paintcard(){const p=panels(kard,S.link.to,S.link.from,qrURL(bookLink())),v=(t,c='')=>`<svg class="${c}" viewBox="0 0 500 700" aria-hidden="true">${t}</svg>`;$('#print').innerHTML=sheets(p,kard.fold,kard.turn);$('.prev').innerHTML=`<small>Front</small>${v(p.front,'f')}<small>Inside</small>${v(p.left)}${v(p.right)}`},
+ drawcard(){const once=kard.fold==='once',to=esc(S.link.to);
+  sheet.innerHTML=`<div class="in"><div class="head"><h2>Card for ${to}</h2><button class="x" data-do="close" aria-label="Close">${ic('x')}</button></div><div class="prev"></div>
+  <div class="two"><button data-do="qr">${ic('shuffle')}New card</button><button data-do="newwords">New words</button></div>
+  <label for="kf">Front<input id="kf" maxlength="60" value="${esc(kard.front)}"></label><label for="ki">Inside<textarea id="ki" maxlength="200">${esc(kard.inside)}</textarea></label>
+  <fieldset><legend>How does it fold?</legend><div class="chips"><button type="button" data-do="foldonce" aria-pressed="${once}">Two-sided, folds once</button><button type="button" data-do="foldtwice" aria-pressed="${!once}">One-sided, folds twice</button></div></fieldset>
+  <button class="go wide" data-do="printqr">Print card</button>
+  ${once?`<ol class="steps"><li>Turn on two-sided printing, flipping on the long edge.</li><li>Fold it in half once, picture on the outside.</li></ol><p>Makes a 5½ × 8½ inch card from one letter sheet.</p><button class="wide" data-do="turncard">Inside came out upside down? Turn it around</button>`:`<ol class="steps"><li>Print on one side of one sheet.</li><li>Fold the top half back behind the bottom half.</li><li>Fold it closed like a book, picture on the front.</li></ol><p>Makes a 4¼ × 5½ inch card. No two-sided printer needed.</p>`}
+  <p>Leave the square QR code uncolored so it still scans. It contains your phone number and email, so if you change either one, print a new card.</p><button class="wide" data-do="saveqr">Save just the QR code</button></div>`;act.paintcard()},
  async printqr(){await Promise.all([...document.querySelectorAll('#print img')].map(i=>i.decode().catch(()=>{})));print()},
  async saveqr(){const b=await new Promise(r=>qrCanvas(bookLink()).toBlob(r)),f=new File([b],'coupon-book-qr.png',{type:'image/png'});
   if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}
@@ -2877,7 +2912,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(d.act==='edit')return openEdit(id);
   if(d.act==='fav')t(S.fav);if(d.act==='pick')t(picked);if(d.act==='again'){const gone=S.used.filter(u=>u.id===id);S.used=S.used.filter(u=>u.id!==id);S.gone=[...(S.gone||[]),...gone.map(g=>g.key)].slice(-200);if(db)gone.forEach(g=>quiet(db.doc('redeemed/'+g.key).delete()))}
   save();repaint(id);[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id)?.querySelector(`[data-act=${d.act}]`)?.focus({preventScroll:true})}});
-document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i in S.link)S.link[i]=v;else if(i==='other'||i==='order'){S.prof[i]=v;if(i==='other')tally()}else if(i==='note'){rd.note=v;return relink()}else return;save()});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i in S.link)S.link[i]=v;else if(i==='other'||i==='order'){S.prof[i]=v;if(i==='other')tally()}else if(i==='kf'||i==='ki'){kard[i==='kf'?'front':'inside']=v;return act.paintcard()}else if(i==='note'){rd.note=v;return relink()}else return;save()});
 document.addEventListener('keydown',e=>{if(!$('#deck')||sheet.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();act.next()}if(e.key==='ArrowLeft'){e.preventDefault();act.prev()}});
 /* A partner link carries names and contact info after the #, which browsers never send to the web host */
 function fromLink(){const m=location.hash.match(/^#c=(.+)/);if(!m)return;try{const a=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!Array.isArray(a)||!a[0]||a.length<4)return;const[from,to,phone,email]=a.map(x=>String(x).slice(0,120));S.link={from,to,phone,email};S.role='getter';if(S.step!=='book'){S.step=S.step==='about'?'about':'likes';S.view='book'}}catch{}}
